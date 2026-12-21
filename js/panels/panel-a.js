@@ -8,11 +8,13 @@
  *        El vagón viaja a v = βc y dispara una sonda a u'. Se visualizan las velocidades
  *        vectoriales y se compara la trayectoria real de Einstein (u < c) con la fantasía clásica de Galileo (u' + v > c).
  *
- * 2. Cámaras:
- *    - 🏢 Sistema S: Andén en reposo (Vista 3D 360° con OrbitControls).
- *    - 🚀 Sistema S': Dentro del Vagón (Interior en reposo co-móvil).
+ * 2. Sistemas de Referencia Inerciales (SRI):
+ *    - 🏢 Sistema S: Andén en reposo (Relojes sincronizados t). El vagón pasa a +βc con contracción de Lorentz (1/γ).
+ *        La luz viaja a c respecto al andén; el impacto A ocurre en t_A = 0.50 s y el B en t_B = 2.00 s (Δt = 1.50 s).
+ *    - 🚀 Sistema S': Vagón en reposo co-móvil (Reloj propio t'). El andén retrocede a -βc (Principio de Relatividad).
+ *        La luz viaja a c respecto a la cabina; ambos impactos ocurren a la vez en t' = 1.00 s (Δt' = 0.00 s).
  *
- * 3. Calculadora interactiva de suma de velocidades (Galileo vs Lorentz).
+ * 3. Calculadora interactiva de suma de velocidades (Galileo vs Lorentz) con escala calibrada.
  *
  * Dependencias: js/lib/three.min.js, js/lib/OrbitControls.js, js/physics/lorentz.js
  */
@@ -23,7 +25,7 @@
   /* ══════════════════════════════════════════════════════════
      CONSTANTES FÍSICAS Y DE ESCALA 3D
   ══════════════════════════════════════════════════════════ */
-  const L0 = 6.0;              // Semilongitud del vagón en reposo (unidades 3D)
+  const L0 = 6.0;              // Semilongitud propia del vagón en reposo (unidades 3D)
   const T_EMIT = 1.0;          // Tiempo propio de impacto en S' (segundos virtuales)
   const SPEED_C = L0 / T_EMIT; // Rapidez de la luz (6.0 u/s)
   const SECONDS_REAL = 4.0;    // Duración de la animación en segundos reales
@@ -97,11 +99,12 @@
      THREE.JS ENGINE SETUP
   ══════════════════════════════════════════════════════════ */
   let scene, camera, renderer, controls;
-  let wagonGroup, bulbMesh, bulbLight;
+  let platformGroup, wagonGroup, bulbMesh, bulbLight;
   let detectorAMesh, detectorBMesh, shockwaveA, shockwaveB;
   let pulseLeftMesh, pulseRightMesh, laserBeamLeft, laserBeamRight;
   let probeMesh, galileoGhostMesh, probeLaser;
   let observerSGroup, starfield;
+  let emitMarker, eventMarkerA, eventRingA, eventMarkerB, eventRingB;
 
   function initThree() {
     if (!container) return;
@@ -202,6 +205,8 @@
   }
 
   function buildRailwayAndPlatform() {
+    platformGroup = new THREE.Group();
+
     // 1. Suelo de balasto y grilla
     const groundGeo = new THREE.PlaneGeometry(160, 60);
     const groundMat = new THREE.MeshStandardMaterial({
@@ -212,56 +217,56 @@
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.05;
-    scene.add(ground);
+    platformGroup.add(ground);
 
     // 2. Rieles de acero a lo largo de X
     const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 });
-    const railGeo = new THREE.BoxGeometry(140, 0.2, 0.15);
+    const railGeo = new THREE.BoxGeometry(160, 0.2, 0.15);
 
     const railLeft = new THREE.Mesh(railGeo, railMat);
     railLeft.position.set(20, 0.15, -1.1);
-    scene.add(railLeft);
+    platformGroup.add(railLeft);
 
     const railRight = new THREE.Mesh(railGeo, railMat);
     railRight.position.set(20, 0.15, 1.1);
-    scene.add(railRight);
+    platformGroup.add(railRight);
 
     // Traviesas de madera entre los rieles
     const tieMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
     const tieGeo = new THREE.BoxGeometry(0.5, 0.15, 2.8);
-    for (let x = -40; x <= 80; x += 1.8) {
+    for (let x = -50; x <= 90; x += 1.8) {
       const tie = new THREE.Mesh(tieGeo, tieMat);
       tie.position.set(x, 0.08, 0);
-      scene.add(tie);
+      platformGroup.add(tie);
     }
 
     // 3. Andén de la Estación (Plataforma elevada a la derecha de las vías)
-    const platGeo = new THREE.BoxGeometry(140, 0.6, 6);
+    const platGeo = new THREE.BoxGeometry(160, 0.6, 6);
     const platMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
     const platform = new THREE.Mesh(platGeo, platMat);
     platform.position.set(20, 0.3, 4.6);
-    scene.add(platform);
+    platformGroup.add(platform);
 
     // Línea de seguridad amarilla del andén
-    const lineGeo = new THREE.BoxGeometry(140, 0.02, 0.15);
+    const lineGeo = new THREE.BoxGeometry(160, 0.02, 0.15);
     const lineMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
     const safeLine = new THREE.Mesh(lineGeo, lineMat);
     safeLine.position.set(20, 0.61, 1.9);
-    scene.add(safeLine);
+    platformGroup.add(safeLine);
 
-    // 4. Farolas en el fondo del andén (z = 7.2, lejos de las vías para no obstruir)
+    // 4. Farolas en el fondo del andén (z = 7.2)
     const lampMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6 });
-    for (let lx = -25; lx <= 65; lx += 30) {
+    for (let lx = -35; lx <= 75; lx += 25) {
       const poleGeo = new THREE.CylinderGeometry(0.08, 0.1, 4.5, 12);
       const pole = new THREE.Mesh(poleGeo, lampMat);
       pole.position.set(lx, 2.5, 7.2);
-      scene.add(pole);
+      platformGroup.add(pole);
 
       const lampHeadGeo = new THREE.SphereGeometry(0.35, 16, 12);
       const lampHeadMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       const lampHead = new THREE.Mesh(lampHeadGeo, lampHeadMat);
       lampHead.position.set(lx, 4.8, 7.2);
-      scene.add(lampHead);
+      platformGroup.add(lampHead);
     }
 
     // 5. Observador S en el Andén (Parado en x = 0)
@@ -288,14 +293,43 @@
     observerSGroup.add(legR);
 
     observerSGroup.position.set(0, 0.6, 3.2);
-    scene.add(observerSGroup);
+    platformGroup.add(observerSGroup);
 
-    // Marcador vertical de emisión en el andén (x = 0)
+    // 6. Marcador vertical de emisión en el andén (x = 0)
     const markerGeo = new THREE.CylinderGeometry(0.03, 0.03, 6, 8);
-    const markerMat = new THREE.MeshBasicMaterial({ color: 0x4f9eff, transparent: true, opacity: 0.45 });
-    const emitMarker = new THREE.Mesh(markerGeo, markerMat);
+    const markerMat = new THREE.MeshBasicMaterial({ color: 0x4f9eff, transparent: true, opacity: 0.55 });
+    emitMarker = new THREE.Mesh(markerGeo, markerMat);
     emitMarker.position.set(0, 3.0, 0);
-    scene.add(emitMarker);
+    platformGroup.add(emitMarker);
+
+    // 7. Marcadores de Eventos de Impacto en el Andén (Espacio-Tiempo fijo en S)
+    const evMarkerGeo = new THREE.CylinderGeometry(0.04, 0.04, 5, 8);
+    const evRingGeo   = new THREE.RingGeometry(0.3, 0.65, 24);
+    evRingGeo.rotateX(-Math.PI / 2);
+
+    // Evento A (Impacto Trasero en x_A)
+    const matA = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0 });
+    eventMarkerA = new THREE.Mesh(evMarkerGeo, matA);
+    eventMarkerA.position.set(0, 2.5, 0);
+    platformGroup.add(eventMarkerA);
+
+    const ringMatA = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0, side: THREE.DoubleSide });
+    eventRingA = new THREE.Mesh(evRingGeo, ringMatA);
+    eventRingA.position.set(0, 0.62, 1.9);
+    platformGroup.add(eventRingA);
+
+    // Evento B (Impacto Delantero en x_B)
+    const matB = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0 });
+    eventMarkerB = new THREE.Mesh(evMarkerGeo, matB);
+    eventMarkerB.position.set(0, 2.5, 0);
+    platformGroup.add(eventMarkerB);
+
+    const ringMatB = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0, side: THREE.DoubleSide });
+    eventRingB = new THREE.Mesh(evRingGeo, ringMatB);
+    eventRingB.position.set(0, 0.62, 1.9);
+    platformGroup.add(eventRingB);
+
+    scene.add(platformGroup);
   }
 
   function buildWagon() {
@@ -389,29 +423,29 @@
     bulbLight.position.set(0, 2.4, 0);
     wagonGroup.add(bulbLight);
 
-    // 7. Detector A (Trasero, en x = -L0)
+    // 7. Detector A (Trasero, cara interior calibrada en -L0)
     const detGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.15, 16);
     detGeo.rotateZ(Math.PI / 2);
     const detAMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
     detectorAMesh = new THREE.Mesh(detGeo, detAMat);
-    detectorAMesh.position.set(-L0 + 0.3, 1.6, 0);
+    detectorAMesh.position.set(-L0 + 0.1, 1.6, 0);
     wagonGroup.add(detectorAMesh);
 
     const shockGeo = new THREE.RingGeometry(0.4, 0.6, 24);
     shockGeo.rotateY(Math.PI / 2);
     const shockMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0, side: THREE.DoubleSide });
     shockwaveA = new THREE.Mesh(shockGeo, shockMat);
-    shockwaveA.position.set(-L0 + 0.35, 1.6, 0);
+    shockwaveA.position.set(-L0 + 0.15, 1.6, 0);
     wagonGroup.add(shockwaveA);
 
-    // 8. Detector B (Delantero, en x = +L0)
+    // 8. Detector B (Delantero, cara interior calibrada en +L0)
     const detBMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
     detectorBMesh = new THREE.Mesh(detGeo, detBMat);
-    detectorBMesh.position.set(L0 - 0.3, 1.6, 0);
+    detectorBMesh.position.set(L0 - 0.1, 1.6, 0);
     wagonGroup.add(detectorBMesh);
 
     shockwaveB = new THREE.Mesh(shockGeo, shockMat.clone());
-    shockwaveB.position.set(L0 - 0.35, 1.6, 0);
+    shockwaveB.position.set(L0 - 0.15, 1.6, 0);
     wagonGroup.add(shockwaveB);
 
     // 9. Ruedas
@@ -441,9 +475,11 @@
     pulseLeftMesh.visible = false;
     scene.add(pulseLeftMesh);
 
+    // Geometría del rayo láser pre-rotada al eje X: longitud inicial = 1 unidad a lo largo de X
     const beamGeoL = new THREE.CylinderGeometry(0.04, 0.04, 1, 8);
     beamGeoL.rotateZ(Math.PI / 2);
     const beamMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.65 });
+
     laserBeamLeft = new THREE.Mesh(beamGeoL, beamMat);
     laserBeamLeft.visible = false;
     scene.add(laserBeamLeft);
@@ -466,7 +502,7 @@
     probeMesh.visible = false;
     scene.add(probeMesh);
 
-    // Trazador láser de la sonda
+    // Trazador láser de la sonda (pre-rotado en X)
     const pBeamGeo = new THREE.CylinderGeometry(0.05, 0.05, 1, 8);
     pBeamGeo.rotateZ(Math.PI / 2);
     const pBeamMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.6 });
@@ -520,18 +556,41 @@
   function updatePhysics() {
     const β = state.beta;
     const k = bondik(β);
-    const maxSimTime = Math.max(k * 1.3, 2.5);
-    const simTime = (state.timeReal / SECONDS_REAL) * maxSimTime;
-    const hasEmitted = simTime > 0.001;
-
     const γ = Lorentz.gamma(β);
     const vWagon = β * SPEED_C;
+
+    // Tiempos físicos máximos según el sistema de referencia activo
+    // En S: el experimento dura hasta t_B = k * T_EMIT (con margen para ver el resultado)
+    const maxSimTimeS  = Math.max(k * 1.25, 2.4);
+    // En S': ambos impactos ocurren a t' = T_EMIT = 1.00 s (margen hasta 1.30 s)
+    const maxSimTimeSp = 1.30;
+
+    const isSystemS = (state.camMode === 's');
+    const simTime   = isSystemS
+      ? (state.timeReal / SECONDS_REAL) * maxSimTimeS
+      : (state.timeReal / SECONDS_REAL) * maxSimTimeSp;
+
+    const hasEmitted = (state.timeReal > 0.001);
     const wagonX = vWagon * simTime;
 
-    // Posición y escala física del vagón (Contracción de Lorentz L = L₀/γ en S)
-    if (wagonGroup) {
-      wagonGroup.position.set(wagonX, 0, 0);
-      wagonGroup.scale.set((state.camMode === 's') ? (1.0 / γ) : 1.0, 1.0, 1.0);
+    // ── GESTIÓN DE SISTEMAS INERCIALES (Principio de Relatividad) ──
+    if (isSystemS) {
+      // Sistema S (Andén en reposo):
+      // El andén está inmóvil en el origen; el vagón avanza a +v con contracción de Lorentz (L = L₀/γ)
+      if (platformGroup) platformGroup.position.set(0, 0, 0);
+      if (wagonGroup) {
+        wagonGroup.position.set(wagonX, 0, 0);
+        wagonGroup.scale.set(1.0 / γ, 1.0, 1.0);
+      }
+    } else {
+      // Sistema S' (Vagón en reposo propio):
+      // El vagón está en reposo con su longitud propia L₀ (escala 1.0).
+      // El andén y las vías se desplazan hacia atrás a velocidad -v (Efecto ventanilla del tren)
+      if (wagonGroup) {
+        wagonGroup.position.set(0, 0, 0);
+        wagonGroup.scale.set(1.0, 1.0, 1.0);
+      }
+      if (platformGroup) platformGroup.position.set(-wagonX, 0, 0);
     }
 
     // ── 1. MODO DESTELLO DE LUZ (Simultaneidad) ───────────
@@ -540,83 +599,114 @@
       if (probeLaser) probeLaser.visible = false;
       if (galileoGhostMesh) galileoGhostMesh.visible = false;
 
-      // Destello bombilla
+      // Destello de la bombilla central
       if (bulbMesh && bulbLight) {
-        if (hasEmitted && simTime < 0.4) {
+        if (hasEmitted && simTime < 0.35) {
           bulbMesh.material.color.setHex(0xfde047);
           bulbLight.intensity = Math.max(0, 4 - simTime * 10);
         } else if (hasEmitted) {
           bulbMesh.material.color.setHex(0xfef08a);
-          bulbLight.intensity = 0.5;
+          bulbLight.intensity = 0.4;
         } else {
           bulbMesh.material.color.setHex(0x64748b);
           bulbLight.intensity = 0;
         }
       }
 
-      const tImpactSA = T_EMIT / k;
-      const tImpactSB = T_EMIT * k;
-      const isHitA = (state.camMode === 'sp') ? (simTime >= T_EMIT) : (simTime >= tImpactSA);
-      const isHitB = (state.camMode === 'sp') ? (simTime >= T_EMIT) : (simTime >= tImpactSB);
+      const tImpactSA = T_EMIT / k;     // Trasero en S: llega antes (ej: 0.50 s a 0.60c)
+      const tImpactSB = T_EMIT * k;     // Delantero en S: llega después (ej: 2.00 s a 0.60c)
+      const xA_S      = -SPEED_C * tImpactSA; // Posición de impacto A en el andén (S)
+      const xB_S      = +SPEED_C * tImpactSB; // Posición de impacto B en el andén (S)
 
+      const isHitA = isSystemS ? (simTime >= tImpactSA) : (simTime >= T_EMIT);
+      const isHitB = isSystemS ? (simTime >= tImpactSB) : (simTime >= T_EMIT);
+
+      // Estado de los detectores en el vagón
       if (detectorAMesh) {
         detectorAMesh.material.color.setHex(isHitA ? 0x34d399 : 0xef4444);
         if (shockwaveA) {
-          shockwaveA.material.opacity = isHitA ? Math.max(0, 1 - (simTime - (state.camMode === 'sp' ? T_EMIT : tImpactSA)) * 1.5) : 0;
-          const s = 1 + (simTime - (state.camMode === 'sp' ? T_EMIT : tImpactSA)) * 2;
+          const tHit = isSystemS ? tImpactSA : T_EMIT;
+          shockwaveA.material.opacity = isHitA ? Math.max(0, 1 - (simTime - tHit) * 1.5) : 0;
+          const s = 1 + (simTime - tHit) * 2;
           shockwaveA.scale.set(s, s, s);
         }
       }
       if (detectorBMesh) {
         detectorBMesh.material.color.setHex(isHitB ? 0x34d399 : 0xef4444);
         if (shockwaveB) {
-          shockwaveB.material.opacity = isHitB ? Math.max(0, 1 - (simTime - (state.camMode === 'sp' ? T_EMIT : tImpactSB)) * 1.5) : 0;
-          const s = 1 + (simTime - (state.camMode === 'sp' ? T_EMIT : tImpactSB)) * 2;
+          const tHit = isSystemS ? tImpactSB : T_EMIT;
+          shockwaveB.material.opacity = isHitB ? Math.max(0, 1 - (simTime - tHit) * 1.5) : 0;
+          const s = 1 + (simTime - tHit) * 2;
           shockwaveB.scale.set(s, s, s);
         }
       }
 
+      // Marcadores fijos de Eventos Espacio-Temporales en el Andén (P y Q de RE_rev.pdf)
+      if (eventMarkerA && eventRingA) {
+        eventMarkerA.position.x = xA_S;
+        eventRingA.position.x   = xA_S;
+        const opA = (isSystemS && isHitA) ? 0.85 : 0;
+        eventMarkerA.material.opacity = opA;
+        eventRingA.material.opacity   = opA;
+      }
+      if (eventMarkerB && eventRingB) {
+        eventMarkerB.position.x = xB_S;
+        eventRingB.position.x   = xB_S;
+        const opB = (isSystemS && isHitB) ? 0.85 : 0;
+        eventMarkerB.material.opacity = opB;
+        eventRingB.material.opacity   = opB;
+      }
+
       const yPulse = 1.6;
+
       if (hasEmitted) {
-        if (state.camMode === 'sp') {
+        if (!isSystemS) {
+          // ── EN S' (Vagón en reposo propio):
+          // La luz recorre d = c·t' simétricamente hacia ±L₀
           const dSp = Math.min(simTime * SPEED_C, L0);
-          const pLeftX = wagonX - dSp;
-          const pRightX = wagonX + dSp;
+          const pLeftX  = -dSp;
+          const pRightX = +dSp;
 
-          pulseLeftMesh.visible = !isHitA;
+          pulseLeftMesh.visible  = true;
           pulseLeftMesh.position.set(pLeftX, yPulse, 0);
 
-          pulseRightMesh.visible = !isHitB;
+          pulseRightMesh.visible = true;
           pulseRightMesh.position.set(pRightX, yPulse, 0);
 
-          laserBeamLeft.visible = !isHitA;
-          laserBeamLeft.position.set(wagonX - dSp / 2, yPulse, 0);
-          laserBeamLeft.scale.set(1, dSp, 1);
+          // Rayos láser escalados longitudinalmente en X
+          laserBeamLeft.visible = (dSp > 0.01);
+          laserBeamLeft.position.set(-dSp / 2, yPulse, 0);
+          laserBeamLeft.scale.set(Math.max(dSp, 0.001), 1, 1);
 
-          laserBeamRight.visible = !isHitB;
-          laserBeamRight.position.set(wagonX + dSp / 2, yPulse, 0);
-          laserBeamRight.scale.set(1, dSp, 1);
+          laserBeamRight.visible = (dSp > 0.01);
+          laserBeamRight.position.set(+dSp / 2, yPulse, 0);
+          laserBeamRight.scale.set(Math.max(dSp, 0.001), 1, 1);
+
         } else {
-          const emitX = 0;
-          const dLightLeft = Math.min(simTime, tImpactSA) * SPEED_C;
-          const pLeftX = emitX - dLightLeft;
+          // ── EN S (Andén en reposo):
+          // El destello se emite en x = 0 del andén en t = 0.
+          // Pulso izquierdo avanza a c hasta impactar en A en xA_S
+          const dLightLeft  = Math.min(simTime, tImpactSA) * SPEED_C;
+          const pLeftX      = -dLightLeft;
 
+          // Pulso derecho avanza a c hasta alcanzar a B en xB_S
           const dLightRight = Math.min(simTime, tImpactSB) * SPEED_C;
-          const pRightX = emitX + dLightRight;
+          const pRightX     = +dLightRight;
 
-          pulseLeftMesh.visible = !isHitA;
+          pulseLeftMesh.visible  = true;
           pulseLeftMesh.position.set(pLeftX, yPulse, 0);
 
-          pulseRightMesh.visible = !isHitB;
+          pulseRightMesh.visible = true;
           pulseRightMesh.position.set(pRightX, yPulse, 0);
 
-          laserBeamLeft.visible = !isHitA;
-          laserBeamLeft.position.set(emitX - dLightLeft / 2, yPulse, 0);
-          laserBeamLeft.scale.set(1, dLightLeft, 1);
+          // Rayos láser correctamente orientados y escalados en X (sin deformar el radio vertical)
+          laserBeamLeft.visible = (dLightLeft > 0.01);
+          laserBeamLeft.position.set(-dLightLeft / 2, yPulse, 0);
+          laserBeamLeft.scale.set(Math.max(dLightLeft, 0.001), 1, 1);
 
-          laserBeamRight.visible = !isHitB;
-          laserBeamRight.position.set(emitX + dLightRight / 2, yPulse, 0);
-          laserBeamRight.scale.set(1, dLightRight, 1);
+          laserBeamRight.visible = (dLightRight > 0.01);
+          laserBeamRight.position.set(+dLightRight / 2, yPulse, 0);
+          laserBeamRight.scale.set(Math.max(dLightRight, 0.001), 1, 1);
         }
       } else {
         pulseLeftMesh.visible = pulseRightMesh.visible = false;
@@ -628,11 +718,15 @@
       pulseLeftMesh.visible = pulseRightMesh.visible = false;
       laserBeamLeft.visible = laserBeamRight.visible = false;
       if (bulbLight) bulbLight.intensity = 0;
+      if (eventMarkerA) eventMarkerA.material.opacity = 0;
+      if (eventRingA)   eventRingA.material.opacity   = 0;
+      if (eventMarkerB) eventMarkerB.material.opacity = 0;
+      if (eventRingB)   eventRingB.material.opacity   = 0;
 
       const uPrime = state.probeU; // velocidad propia de la sonda en S'
       const v = β;
 
-      // Velocidad resultante según Einstein / Lorentz: u = (u' + v) / (1 + u'*v)
+      // Velocidad resultante según Einstein: u = (u' + v) / (1 + u'v/c²)
       const uLorentz = (uPrime + v) / (1 + uPrime * v);
       // Predicción clásica de Galileo: u_gal = u' + v
       const uGalileo = uPrime + v;
@@ -640,32 +734,30 @@
       const yProbe = 1.6;
 
       if (hasEmitted) {
-        if (state.camMode === 'sp') {
-          // En S' (vagón): la sonda se aleja del centro a velocidad u'·c
+        if (!isSystemS) {
+          // En S' (Vagón): la sonda se aleja del centro hacia +X a velocidad u'·c
           const probeDistSp = simTime * uPrime * SPEED_C;
-          const probeXSp = wagonX + probeDistSp;
 
           probeMesh.visible = true;
-          probeMesh.position.set(probeXSp, yProbe, 0);
+          probeMesh.position.set(probeDistSp, yProbe, 0);
 
-          probeLaser.visible = true;
-          probeLaser.position.set(wagonX + probeDistSp / 2, yProbe, 0);
-          probeLaser.scale.set(1, probeDistSp, 1);
+          probeLaser.visible = (probeDistSp > 0.01);
+          probeLaser.position.set(probeDistSp / 2, yProbe, 0);
+          probeLaser.scale.set(Math.max(probeDistSp, 0.001), 1, 1);
 
           galileoGhostMesh.visible = false;
         } else {
-          // En S (andén): la sonda avanza desde x = 0 a rapidez uLorentz·c
+          // En S (Andén): la sonda avanza desde x = 0 a rapidez uLorentz·c
           const probeDistS = simTime * uLorentz * SPEED_C;
-          const probeXS = probeDistS;
 
           probeMesh.visible = true;
-          probeMesh.position.set(probeXS, yProbe, 0);
+          probeMesh.position.set(probeDistS, yProbe, 0);
 
-          probeLaser.visible = true;
+          probeLaser.visible = (probeDistS > 0.01);
           probeLaser.position.set(probeDistS / 2, yProbe, 0);
-          probeLaser.scale.set(1, probeDistS, 1);
+          probeLaser.scale.set(Math.max(probeDistS, 0.001), 1, 1);
 
-          // Marcador fantasma Galileo
+          // Marcador fantasma Galileo (u' + v > c)
           const galileoDist = simTime * uGalileo * SPEED_C;
           galileoGhostMesh.visible = (uGalileo > uLorentz + 0.01);
           galileoGhostMesh.position.set(galileoDist, yProbe + 0.5, 0);
@@ -687,11 +779,11 @@
 
     if (mode === 's') {
       hudCamIcon.textContent = '🏢';
-      hudCamName.textContent = 'Sistema S: Andén en reposo (Vista 3D 360°)';
+      hudCamName.textContent = 'Sistema K: Andén en reposo (Relojes sincronizados de tierra: t)';
       hudCamLabel.style.borderColor = 'rgba(79, 158, 255, 0.4)';
       hudCamLabel.style.color = 'var(--color-accent)';
       hudHint.textContent = (state.expMode === 'flash')
-        ? '🖱 Arrastra para rotar 360° · ⚙ Rueda para zoom · El vagón pasa a +βc y los impactos NO son simultáneos'
+        ? '🖱 Arrastra para rotar 360° · El vagón pasa contraído a +βc · Los impactos NO son simultáneos (t_A < t_B)'
         : '🖱 Arrastra para rotar 360° · Sonda verde (Einstein u < c) vs Fantasma rojo (Galileo u > c)';
       if (controls) {
         controls.enabled = true;
@@ -700,14 +792,21 @@
       camera.position.set(12, 10, 22);
     } else if (mode === 'sp') {
       hudCamIcon.textContent = '🚀';
-      hudCamName.textContent = 'Sistema S\': Dentro del Vagón (Interior en reposo)';
+      hudCamName.textContent = 'Sistema K\': Vagón en reposo co-móvil (Reloj propio de cabina: t\')';
       hudCamLabel.style.borderColor = 'rgba(167, 139, 250, 0.4)';
       hudCamLabel.style.color = 'var(--color-accent-2)';
       hudHint.textContent = (state.expMode === 'flash')
-        ? 'Dentro de la cabina: los dos pulsos recorren la misma distancia a rapidez c y chocan a la vez (Δt\' = 0)'
-        : 'Dentro de la cabina: la sonda se aleja a rapidez propia u\' respecto al pasajero';
-      if (controls) controls.enabled = false;
+        ? '🖱 Arrastra para rotar 360° · El andén retrocede a -βc · Los dos pulsos recorren L₀ e impactan A LA VEZ (t\' = 1.00s)'
+        : '🖱 Arrastra para rotar 360° · Cabina en reposo · La sonda avanza a rapidez propia u\' respecto al pasajero';
+      if (controls) {
+        controls.enabled = true;
+        controls.target.set(0, 1.5, 0);
+      }
+      camera.position.set(0, 3.2, 14);
     }
+
+    updatePhysics();
+    updateReadouts();
   }
 
   function setExperimentMode(exp) {
@@ -738,24 +837,7 @@
   }
 
   function updateCamera() {
-    if (!camera) return;
-
-    const β = state.beta;
-    const k = bondik(β);
-    const maxSimTime = Math.max(k * 1.3, 2.5);
-    const simTime = (state.timeReal / SECONDS_REAL) * maxSimTime;
-    const vWagon = β * SPEED_C;
-    const wagonX = vWagon * simTime;
-
-    if (state.camMode === 's') {
-      // 1. SISTEMA S: Vista 3D libre con OrbitControls
-    } else if (state.camMode === 'sp') {
-      // 2. SISTEMA S': Cámara co-móvil con el vagón (espacio amplio con z = 11.0)
-      const camPos = new THREE.Vector3(wagonX, 2.4, 11.0);
-      const lookTarget = new THREE.Vector3(wagonX, 1.5, 0);
-      camera.position.copy(camPos);
-      camera.lookAt(lookTarget);
-    }
+    // La cámara mantiene su target estable con OrbitControls interactivo en ambos modos
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -764,8 +846,14 @@
   function updateReadouts() {
     const β = state.beta;
     const k = bondik(β);
-    const maxSimTime = Math.max(k * 1.3, 2.5);
-    const simTime = (state.timeReal / SECONDS_REAL) * maxSimTime;
+    const γ = Lorentz.gamma(β);
+
+    const maxSimTimeS  = Math.max(k * 1.25, 2.4);
+    const maxSimTimeSp = 1.30;
+    const isSystemS    = (state.camMode === 's');
+    const simTime      = isSystemS
+      ? (state.timeReal / SECONDS_REAL) * maxSimTimeS
+      : (state.timeReal / SECONDS_REAL) * maxSimTimeSp;
 
     // ── MODO 1: DESTELLO DE LUZ ───────────────────────────
     if (state.expMode === 'flash') {
@@ -776,6 +864,8 @@
       const tImpactSA  = T_EMIT / k;
       const tImpactSB  = T_EMIT * k;
       const dtS        = tImpactSB - tImpactSA;
+      const xA_S       = -SPEED_C * tImpactSA;
+      const xB_S       = +SPEED_C * tImpactSB;
 
       if (state.timeReal === 0) {
         obsSpA.textContent = obsSpB.textContent = obsSpDt.textContent = '—';
@@ -794,14 +884,17 @@
         return;
       }
 
-      // Tarjeta S'
-      const isHitSp = simTime >= T_EMIT;
-      obsSpA.textContent  = isHitSp ? `${tImpactSpA.toFixed(2)} s` : `en vuelo (${simTime.toFixed(2)}s)`;
-      obsSpB.textContent  = isHitSp ? `${tImpactSpB.toFixed(2)} s` : `en vuelo (${simTime.toFixed(2)}s)`;
-      obsSpDt.textContent = isHitSp ? `${dtSp.toFixed(2)} s` : '—';
+      // Lecturas para S' (Vagón):
+      // Si la simulación está en S', simTime es t'. Si está en S, t' = t / γ
+      const tPrimeActual = isSystemS ? (simTime / γ) : simTime;
+      const isHitSp = tPrimeActual >= T_EMIT;
+
+      obsSpA.textContent  = isHitSp ? `${tImpactSpA.toFixed(2)} s (x' = -${L0.toFixed(1)} m)` : `en vuelo (t' = ${tPrimeActual.toFixed(2)}s)`;
+      obsSpB.textContent  = isHitSp ? `${tImpactSpB.toFixed(2)} s (x' = +${L0.toFixed(1)} m)` : `en vuelo (t' = ${tPrimeActual.toFixed(2)}s)`;
+      obsSpDt.textContent = isHitSp ? `${dtSp.toFixed(2)} s (Simultáneos)` : '—';
 
       if (isHitSp) {
-        obsSpVerd.textContent = '✓ SIMULTÁNEOS: Ambos detectores impactados a t\' = 1.00 s';
+        obsSpVerd.textContent = '✓ SIMULTÁNEOS: Ambos detectores impactados a t\' = 1.00 s exactos';
         obsSpVerd.style.background = 'rgba(52, 211, 153, 0.12)';
         obsSpVerd.style.color      = 'var(--color-success)';
         badgeSp.className = 'train-status-badge simultaneous';
@@ -814,22 +907,24 @@
         badgeSp.textContent = 'En vuelo...';
       }
 
-      // Tarjeta S
-      const isHitSA = simTime >= tImpactSA;
-      const isHitSB = simTime >= tImpactSB;
+      // Lecturas para S (Andén):
+      // Si la simulación está en S, simTime es t. Si está en S', t_aprox = t' * γ
+      const tSActual = isSystemS ? simTime : (simTime * γ);
+      const isHitSA = tSActual >= tImpactSA;
+      const isHitSB = tSActual >= tImpactSB;
 
-      obsSA.textContent  = isHitSA ? `${tImpactSA.toFixed(2)} s (Primero)` : `en vuelo (${simTime.toFixed(2)}s)`;
-      obsSB.textContent  = isHitSB ? `${tImpactSB.toFixed(2)} s (Segundo)` : `en vuelo (${simTime.toFixed(2)}s)`;
-      obsSDt.textContent = isHitSB ? `${dtS.toFixed(2)} s` : (isHitSA ? `esperando impacto B...` : '—');
+      obsSA.textContent  = isHitSA ? `${tImpactSA.toFixed(2)} s (x = ${xA_S.toFixed(1)} m)` : `en vuelo (t = ${tSActual.toFixed(2)}s)`;
+      obsSB.textContent  = isHitSB ? `${tImpactSB.toFixed(2)} s (x = +${xB_S.toFixed(1)} m)` : (isHitSA ? `persiguiendo detector (t = ${tSActual.toFixed(2)}s)` : `en vuelo (t = ${tSActual.toFixed(2)}s)`);
+      obsSDt.textContent = isHitSB ? `${dtS.toFixed(2)} s (Δt = γ·v·d₀/c²)` : (isHitSA ? `esperando impacto B...` : '—');
 
       if (isHitSB) {
-        obsSVerd.textContent = `⚡ NO SIMULTÁNEOS: Det. A impactó a ${tImpactSA.toFixed(2)}s y Det. B a ${tImpactSB.toFixed(2)}s (Δt = ${dtS.toFixed(2)}s)`;
+        obsSVerd.textContent = `⚡ NO SIMULTÁNEOS: A impactó a ${tImpactSA.toFixed(2)}s y B a ${tImpactSB.toFixed(2)}s (Desfase Δt = ${dtS.toFixed(2)}s)`;
         obsSVerd.style.background = 'rgba(251, 191, 36, 0.12)';
         obsSVerd.style.color      = '#fbbf24';
         badgeS.className = 'train-status-badge non-simultaneous';
         badgeS.textContent = '⚡ No simultáneo';
       } else if (isHitSA) {
-        obsSVerd.textContent = `⚡ 1.er Impacto en Det. A (t = ${tImpactSA.toFixed(2)}s) · La luz sigue persiguiendo al Det. B`;
+        obsSVerd.textContent = `⚡ 1.er Impacto en Det. A (t = ${tImpactSA.toFixed(2)}s) · La luz persigue al Det. B en retirada`;
         obsSVerd.style.background = 'rgba(79, 158, 255, 0.12)';
         obsSVerd.style.color      = 'var(--color-accent)';
         badgeS.className = 'train-status-badge waiting';
@@ -850,7 +945,6 @@
       const uGalileo = uPrime + v;
       const denom = 1 + uPrime * v;
 
-      // ── Tarjetas Composición de Velocidades (nuevo sistema vc-*) ──
       const elUprimeG = document.getElementById('vadd-uprime-g');
       const elVG      = document.getElementById('vadd-v-g');
       const elLNum    = document.getElementById('vadd-l-num');
@@ -863,6 +957,8 @@
 
       if (vaddG) vaddG.textContent = uGalileo.toFixed(4) + ' c';
       if (vaddL) vaddL.textContent = uLorentz.toFixed(4) + ' c';
+
+      // Gauges calibrados a escala completa 1.5c (marca de c al 66.7%)
       if (vaddBarG) vaddBarG.style.width = Math.min((uGalileo / 1.5) * 100, 100) + '%';
       if (vaddBarL) vaddBarL.style.width = Math.min((uLorentz / 1.5) * 100, 100) + '%';
 
@@ -883,18 +979,18 @@
       }
     }
 
-    // ── Actualizar desgloses numéricos en las cajas de Fundamento Teórico ──
     updateTheoryCalculations();
   }
 
   function updateTheoryCalculations() {
     const β = state.beta;
     const k = bondik(β);
+    const γ = Lorentz.gamma(β);
 
-    // Modo Simultaneidad — factor k de Bondi/Doppler relativista
-    const tImpactSp = T_EMIT;          // 1.00 s (en S' los dos son iguales)
-    const tImpactSA = T_EMIT / k;      // trasero: llega antes
-    const tImpactSB = T_EMIT * k;      // delantero: llega después
+    // Modo Simultaneidad
+    const tImpactSp = T_EMIT;          // 1.00 s en S'
+    const tImpactSA = T_EMIT / k;      // Trasero en S
+    const tImpactSB = T_EMIT * k;      // Delantero en S
     const dtS = tImpactSB - tImpactSA;
 
     const calcGTa = document.getElementById('calc-g-ta');
@@ -904,19 +1000,19 @@
     const calcLTb = document.getElementById('calc-l-tb');
     const calcLDt = document.getElementById('calc-l-dt');
 
-    // Galileo — siempre simultáneos
-    if (calcGTa) calcGTa.textContent = `${tImpactSp.toFixed(2)} s`;
-    if (calcGTb) calcGTb.textContent = `${tImpactSp.toFixed(2)} s`;
-    if (calcGDt) calcGDt.textContent = `0.00 s (Simultáneos)`;
+    // Clásica — Tiempo absoluto
+    if (calcGTa) calcGTa.textContent = `${tImpactSp.toFixed(2)} s (t' = t)`;
+    if (calcGTb) calcGTb.textContent = `${tImpactSp.toFixed(2)} s (t' = t)`;
+    if (calcGDt) calcGDt.textContent = `0.00 s (Simultaneidad Absoluta)`;
 
-    // Lorentz / Einstein — desfase real
-    if (calcLTa) calcLTa.textContent = `${tImpactSA.toFixed(3)} s`;
-    if (calcLTb) calcLTb.textContent = `${tImpactSB.toFixed(3)} s`;
+    // Einstein / Lorentz — Desfase real
+    if (calcLTa) calcLTa.textContent = `${tImpactSA.toFixed(3)} s (L₀/(c·k))`;
+    if (calcLTb) calcLTb.textContent = `${tImpactSB.toFixed(3)} s ((L₀/c)·k)`;
     if (calcLDt) {
       if (β < 0.005) {
-        calcLDt.textContent = `0.000 s (En reposo, simultáneos)`;
+        calcLDt.textContent = `0.000 s (En reposo)`;
       } else {
-        calcLDt.textContent = `${dtS.toFixed(3)} s (¡No simultáneos!)`;
+        calcLDt.textContent = `${dtS.toFixed(3)} s (Δt = γ·v·d₀/c²)`;
       }
     }
   }
@@ -971,6 +1067,7 @@
         state.probeU = parseFloat(btn.dataset.u);
         if (probeUSlider) probeUSlider.value = state.probeU;
         if (probeUReadout) probeUReadout.textContent = `u' = ${state.probeU.toFixed(2)}c`;
+        updateVelocityAddition();
         updateReadouts();
       });
     });
@@ -985,6 +1082,7 @@
           b.classList.toggle('active', Math.abs(parseFloat(b.dataset.u) - state.probeU) < 0.01);
         });
       }
+      updateVelocityAddition();
       updateReadouts();
     });
   }
@@ -1047,6 +1145,15 @@
     btnPause.disabled  = true;
     btnPause.innerHTML = '<span class="btn-icon">⏸</span> Pausar';
 
+    if (detectorAMesh) detectorAMesh.material.color.setHex(0xef4444);
+    if (detectorBMesh) detectorBMesh.material.color.setHex(0xef4444);
+    if (shockwaveA) shockwaveA.material.opacity = 0;
+    if (shockwaveB) shockwaveB.material.opacity = 0;
+    if (eventMarkerA) eventMarkerA.material.opacity = 0;
+    if (eventRingA)   eventRingA.material.opacity   = 0;
+    if (eventMarkerB) eventMarkerB.material.opacity = 0;
+    if (eventRingB)   eventRingB.material.opacity   = 0;
+
     updatePhysics();
     updateReadouts();
   });
@@ -1065,8 +1172,9 @@
     if (vaddG) vaddG.textContent = uGalileo.toFixed(4) + ' c';
     if (vaddL) vaddL.textContent = uLorentz.toFixed(4) + ' c';
 
+    // Barra calibrada sobre escala de 1.5c (c está al 66.7%)
     if (vaddBarG) vaddBarG.style.width = Math.min((uGalileo / 1.5) * 100, 100) + '%';
-    if (vaddBarL) vaddBarL.style.width = Math.min(uLorentz * 100, 100) + '%';
+    if (vaddBarL) vaddBarL.style.width = Math.min((uLorentz / 1.5) * 100, 100) + '%';
 
     if (vaddGWarn) {
       if (uGalileo > 1.0) {
@@ -1083,15 +1191,6 @@
         vaddLNote.innerHTML = `✓ u = (${uPrime.toFixed(2)} + ${v.toFixed(2)}) / (1 + ${(uPrime * v).toFixed(3)}) c = <strong>${uLorentz.toFixed(4)}c &lt; c</strong>.`;
       }
     }
-  }
-
-  if (probeUSlider) {
-    probeUSlider.addEventListener('input', () => {
-      state.probeU = parseFloat(probeUSlider.value);
-      if (probeUReadout) probeUReadout.textContent = `u' = ${state.probeU.toFixed(2)}c`;
-      updateVelocityAddition();
-      updateReadouts();
-    });
   }
 
   /* ══════════════════════════════════════════════════════════

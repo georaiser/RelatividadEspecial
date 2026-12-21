@@ -48,16 +48,16 @@
 
 * **🖥️ Acción en pantalla:**
   1. Baja al visor 3D **"El Vagón de Einstein"** en el **Panel A**.
-  2. Con **"💡 1. Destello de Luz"** seleccionado, elige **"En el Vagón (S')"** y pulsa **"▶ Emitir flash"** (muestra que llegan juntos a $1.00\text{ s}$).
-  3. Cambia a **"En el Andén (S)"** y pulsa **"▶ Emitir flash"** (muestra que llega primero al detector trasero A en $0.50\text{ s}$ y luego al delantero B en $2.00\text{ s}$).
+  2. Con **"💡 1. Destello de Luz"** seleccionado, elige **"Sistema K' (Vagón)"** y pulsa **"▶ Emitir flash"** (muestra que llegan juntos a $1.00\text{ s}$).
+  3. Cambia a **"Sistema K (Andén 3D)"** y pulsa **"▶ Emitir flash"** (muestra que llega primero al detector trasero A en $0.50\text{ s}$ y luego al delantero B en $2.00\text{ s}$).
   4. Cambia al modo **"🚀 2. Disparar Sonda u'"**, pulsa **"▶ Emitir flash"** y baja un poco a la **Arena Comparativa** mostrando la diferencia entre Galileo (rojo, $1.10c$) y Lorentz (verde, $0.8462c$).
 
 * **🗣️ Guion hablado:**
   > «Aceptar que la velocidad de la luz es siempre la misma tiene consecuencias inmediatas que vemos en esta simulación 3D del vagón de Einstein, moviéndose al 60% de la velocidad de la luz ($\beta = 0.60$).
   >
-  > Primero veamos el **destello de luz en el centro del vagón**. Para el pasajero que viaja adentro (sistema $S'$), los dos detectores están a la misma distancia y la luz llega a ambos al mismo tiempo ($1.00\text{ s}$). Para él, los dos impactos son simultáneos.
+  > Primero veamos el **destello de luz en el centro del vagón**. Para el pasajero que viaja adentro (sistema $K'$), los dos detectores están a la misma distancia y la luz llega a ambos al mismo tiempo ($1.00\text{ s}$). Para él, los dos impactos son simultáneos.
   >
-  > Pero si cambiamos la cámara al observador en el **andén** (sistema $S$), la luz sigue viajando a la misma velocidad $c$ hacia ambos lados; sin embargo, mientras la luz viaja, el detector trasero del vagón avanza al encuentro de la luz y el detector delantero se aleja. Por eso, desde el andén el rayo golpea primero atrás ($0.50\text{ s}$) y después adelante ($2.00\text{ s}$). Esta es la primera gran consecuencia: **la simultaneidad es relativa**; dos eventos que ocurren al mismo tiempo para un observador, ocurren en instantes distintos para otro.
+  > Pero si cambiamos la cámara al observador en el **andén** (sistema $K$), la luz sigue viajando a la misma velocidad $c$ hacia ambos lados; sin embargo, mientras la luz viaja, el detector trasero del vagón avanza al encuentro de la luz y el detector delantero se aleja. Por eso, desde el andén el rayo golpea primero atrás ($0.50\text{ s}$) y después adelante ($2.00\text{ s}$). Esta es la primera gran consecuencia: **la simultaneidad es relativa**; dos eventos que ocurren al mismo tiempo para un observador, ocurren en instantes distintos para otro.
   >
   > La segunda consecuencia aparece cuando **disparamos una sonda** hacia adelante a $0.50c$ desde el vagón que ya viaja a $0.60c$. Según Galileo, las velocidades se sumarían dando $1.10c$, superando a la luz (representado por la esfera roja). Pero en la realidad relativista de Einstein y Lorentz, como el tiempo y el espacio se transforman, la suma se divide por el factor $(1 + u'v/c^2)$, dando $0.8462c$ (la esfera verde). Así, ninguna partícula ni señal puede superar jamás la velocidad límite $c$.»
 
@@ -67,7 +67,7 @@
 
 * **🖥️ Acción en pantalla:**
   1. Haz clic hacia el **Panel B — Transformaciones de Lorentz**.
-  2. En la pestaña **B.1 · Coordenadas**, mueve el slider superior de $\beta$ y señala la tabla de la derecha (mostrando cómo cambian $\gamma, k, x', t'$ mientras que $\Delta s^2 = -7$ no cambia).
+  2. En la pestaña **B.1 · Coordenadas**, mueve el slider superior de $\beta$ y señala la tabla de la derecha (mostrando cómo cambian $\gamma, k, x', t'$ mientras que $\Delta s^2 = -5$ no cambia).
   3. Haz clic hacia el **Panel C — Diagrama de Minkowski** y selecciona la pestaña **C.2 · Cono de luz y causalidad**.
 
 * **🗣️ Guion hablado:**
@@ -75,7 +75,7 @@
   >
   > Como demostró Hermann Bondi usando señales de luz y el factor Doppler $k = \sqrt{(1+\beta)/(1-\beta)}$, las coordenadas entre dos sistemas se relacionan mediante el **factor de Lorentz** $\gamma = 1/\sqrt{1-\beta^2}$. En la tabla vemos que, al cambiar la velocidad $\beta$, para un mismo evento físico cambian su posición $x'$ y su tiempo $t'$.
   >
-  > Pero fíjense en la última fila de la tabla: el **intervalo espacio-temporal** $\Delta s^2 = c^2\Delta t^2 - \Delta x^2$ se mantiene fijo en $-7$ para cualquier velocidad. Es decir, aunque el espacio y el tiempo cambian por separado, esta distancia espacio-temporal es **invariante** para todos los observadores.
+  > Pero fíjense en la última fila de la tabla: el **intervalo espacio-temporal** $\Delta s^2 = c^2\Delta t^2 - \Delta x^2$ se mantiene fijo en $-5$ para cualquier velocidad. Es decir, aunque el espacio y el tiempo cambian por separado, esta distancia espacio-temporal es **invariante** para todos los observadores.
   >
   > En el **Panel C** vemos su significado geométrico en el **Diagrama de Minkowski**. La luz viaja por las diagonales a $45^\circ$ formando el **Cono de Luz**. Los eventos dentro del cono tienen intervalo positivo ($\Delta s^2 > 0$, tipo tiempo) y están conectados causalmente: en ellos el orden entre causa y efecto nunca se invierte. De este modo, la Relatividad Especial protege la causalidad en todo el universo.»
 
@@ -98,7 +98,7 @@
   > Esto no es solo teoría; aquí tenemos las **cuatro grandes pruebas experimentales** de la dilatación del tiempo:
   > 1. **El Efecto Doppler Transversal:** Predicho por Einstein en 1907 y medido por Ives y Stilwell en 1938. Cuando un átomo emite luz a $90^\circ$ de su movimiento, el efecto Doppler clásico vale cero; sin embargo, midieron que la frecuencia atómica bajaba ($f = f_0/\gamma$) exactamente porque el tiempo interno del átomo en movimiento iba más lento.
   > 2. **Relojes atómicos en aviones y ópticos:** En 1972, Hafele y Keating dieron la vuelta al mundo con relojes de cesio en aviones comerciales y comprobaron el desfase en nanosegundos. Y en 2010, Chou y su equipo midieron la dilatación del tiempo con relojes ópticos de aluminio a tan solo $10\text{ m/s}$, la velocidad de una bicicleta.
-  > 3. **Los muones cósmicos y del CERN:** Los muones viven solo $2.2$ microsegundos en reposo; sin relatividad no alcanzarían a cruzar los $10\text{ km}$ de atmósfera, pero a $0.998c$ su vida se dilata casi 16 veces desde la Tierra (o la atmósfera se contrae desde el muón) y llegan al suelo. Además, en 1977 en el anillo del CERN aceleraron muones a $0.9994c$ ($\gamma \approx 29.3$) y su vida media aumentó casi 30 veces, hasta $64.4$ microsegundos.
+  > 3. **Los muones cósmicos y del CERN:** Los muones viven solo $2.2$ microsegundos en reposo; sin relatividad no alcanzarían a cruzar los $10\text{ km}$ de atmósfera, pero a $0.998c$ su vida se dilata casi 16 veces desde la Tierra (o la atmósfera se contrae desde el muón) y llegan al suelo. Además, en 1977 en el anillo del CERN aceleraron muones a $0.99942c$ ($\gamma \approx 29.3$; para el redondeo $0.9994c$, $\gamma \approx 28.9$) y su vida media aumentó casi 30 veces, hasta $64.4$ microsegundos.
   > 4. **El sistema GPS:** Los satélites GPS corrigen cada día el desfase relativista de sus relojes en órbita; sin estas correcciones, la ubicación en nuestros teléfonos fallaría por más de $10\text{ km}$ al día.»
 
 ---
@@ -114,7 +114,7 @@
   >
   > 1. **Nueva dinámica y equivalencia masa-energía ($E_0 = mc^2$):** Como vemos aquí en la calculadora dinámica, Einstein redefinió el momentum como $p = \gamma mv$ y la energía total como $E = \gamma mc^2$. A medida que nos acercamos a $c$, la energía crece hacia el infinito, impidiendo superar la velocidad de la luz. Además, demostró que un cuerpo en reposo almacena una energía enorme dada por $E_0 = mc^2$: un solo gramo de materia equivale a $25$ millones de kilowatts-hora. Y con la relación general $E^2 = (pc)^2 + (mc^2)^2$ se explicó por qué los fotones de luz, aunque no tienen masa ($m=0$), sí tienen energía y momentum ($E = pc$).
   > 2. **Física nuclear y energía de las estrellas ($\Delta E = \Delta m \cdot c^2$):** La masa por sí sola no se conserva. Una pequeña pérdida de masa se convierte en gran cantidad de energía tanto en la **fisión nuclear** del uranio como en la **fusión nuclear** que hace brillar al Sol y a las estrellas, relación comprobada con un error menor a media millonésima por ciento.
-  > 3. **El camino hacia la Relatividad General (1908–1915):** Al unir el espacio y el tiempo en una geometría de 4 dimensiones, Minkowski dio el paso clave para que Einstein formulara en 1915 la Relatividad General, donde la gravedad es la curvatura del espacio-tiempo.
+  > 3. **El camino hacia la Relatividad General (1908–1916):** Al unir el espacio y el tiempo en una geometría de 4 dimensiones, Minkowski dio el paso clave para que Einstein formulara y completara en 1915–1916 la Relatividad General, donde la gravedad es la curvatura del espacio-tiempo.
   > 4. **Mecánica cuántica relativista y antimateria (1928):** Cuando Paul Dirac combinó la Relatividad Especial con la mecánica cuántica, explicó el espín del electrón y predijo la existencia de la **antimateria** (el positrón), pilar de la física de partículas moderna y de tecnologías médicas como la tomografía PET.
   >
   > En conclusión, la Relatividad Especial nació para resolver un conflicto entre la mecánica y la luz, y terminó transformando para siempre nuestra comprensión del tiempo, el espacio, la energía y el universo. ¡Muchas gracias!»

@@ -407,7 +407,7 @@
     clockCtx.fillStyle = COL.purple;
     clockCtx.font = 'bold 12px Segoe UI, sans-serif';
     clockCtx.textAlign = 'left';
-    clockCtx.fillText("⏱ S' en Reposo Propio (Δx' = 0)", 14, 22);
+    clockCtx.fillText("⏱ K' en Reposo Propio (Δx' = 0)", 14, 22);
     clockCtx.fillStyle = COL.textMuted;
     clockCtx.font = '11px Consolas, monospace';
     clockCtx.fillText(`t' = ${t_prop.toFixed(2)} s · Δt₀ = 2L/c`, 14, 40);
@@ -441,7 +441,7 @@
     clockCtx.fillStyle = COL.accent;
     clockCtx.font = 'bold 12px Segoe UI, sans-serif';
     clockCtx.textAlign = 'left';
-    clockCtx.fillText(`⏱ S en Laboratorio (Reloj moviéndose a v = ${β.toFixed(4)}c)`, xSplit + 16, 22);
+    clockCtx.fillText(`⏱ K en Laboratorio (Reloj moviéndose a v = ${β.toFixed(4)}c)`, xSplit + 16, 22);
     clockCtx.fillStyle = COL.textMuted;
     clockCtx.font = '11px Consolas, monospace';
     clockCtx.fillText(`t = ${t_lab.toFixed(2)} s · Δt = γ·Δt₀ (γ = ${γ.toFixed(4)})`, xSplit + 16, 40);
@@ -721,7 +721,7 @@
     scanCtx.fillStyle = COL.accent;
     scanCtx.font = 'bold 11px Consolas, monospace';
     scanCtx.textAlign = 'center';
-    scanCtx.fillText(`En reposo S': Longitud propia L₀ = ${valL0} ${uL} (100%)`, xCenter, yTopCaliper - 8);
+    scanCtx.fillText(`En reposo K': Longitud propia L₀ = ${valL0} ${uL} (100%)`, xCenter, yTopCaliper - 8);
     scanCtx.restore();
 
     // 2. Nave contraída en dirección x (altura H_obj invariante)
@@ -785,7 +785,7 @@
     scanCtx.font = 'bold 11px Consolas, monospace';
     scanCtx.textAlign = 'center';
     scanCtx.fillText(
-      `En movimiento S (Δt = 0, β = ${β.toFixed(4)}): L = L₀/γ = ${valL.toFixed(2)} ${uL} (${pct}% de L₀ · γ = ${γ.toFixed(3)})`,
+      `En movimiento K (Δt = 0, β = ${β.toFixed(4)}): L = L₀/γ = ${valL.toFixed(2)} ${uL} (${pct}% de L₀ · γ = ${γ.toFixed(3)})`,
       xCenter, yCaliper + 18
     );
 

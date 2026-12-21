@@ -87,15 +87,15 @@
       </div>
       <div class="cam-selector-bar" id="cam-selector">
         <span style="font-size:0.75rem;color:var(--color-muted);margin-right:4px;">Sistema:</span>
-        <button class="cam-btn active-cam" data-cam="s" id="btn-cam-s">🏢 Sistema S (Andén 3D)</button>
-        <button class="cam-btn cam-sp" data-cam="sp" id="btn-cam-sp">🚀 Sistema S' (Vagón)</button>
+        <button class="cam-btn active-cam" data-cam="s" id="btn-cam-s">🏢 Sistema K (Andén 3D)</button>
+        <button class="cam-btn cam-sp" data-cam="sp" id="btn-cam-sp">🚀 Sistema K' (Vagón)</button>
       </div>
     </div>
 
     <!-- Viewport 3D Three.js -->
     <div class="canvas-3d-viewport" id="viewport-3d">
       <div class="hud-3d-cam-label" id="hud-cam-label">
-        <span id="hud-cam-icon">🏢</span> <span id="hud-cam-name">Sistema S: Andén en reposo (Vista 3D 360°)</span>
+        <span id="hud-cam-icon">🏢</span> <span id="hud-cam-name">Sistema K: Andén en reposo (Vista 3D 360°)</span>
       </div>
       <div class="hud-3d-hint" id="hud-hint">
         🖱 Arrastra para rotar 360° · ⚙ Rueda para zoom · El vagón pasa a +βc y los impactos NO son simultáneos
@@ -139,19 +139,19 @@
       <!-- Vagón S' -->
       <div class="obs-card sp-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-xs);">
-          <h4>🚀 Sistema S' (Pasajero en el vagón)</h4>
+          <h4>🚀 Sistema K' (Vagón en reposo co-móvil)</h4>
           <span class="train-status-badge waiting" id="badge-sp">En espera</span>
         </div>
         <div class="obs-row">
-          <span class="obs-key">Impacto Detector Trasero (A)</span>
+          <span class="obs-key">Evento P: Impacto Trasero (t', x')</span>
           <span class="obs-val" id="obs-sp-a">—</span>
         </div>
         <div class="obs-row">
-          <span class="obs-key">Impacto Detector Delantero (B)</span>
+          <span class="obs-key">Evento Q: Impacto Delantero (t', x')</span>
           <span class="obs-val" id="obs-sp-b">—</span>
         </div>
         <div class="obs-row">
-          <span class="obs-key">Diferencia temporal (Δt')</span>
+          <span class="obs-key">Diferencia temporal propia (Δt')</span>
           <span class="obs-val" id="obs-sp-dt">—</span>
         </div>
         <div class="obs-speed-row" id="obs-sp-verdict">Pulsa "Emitir flash" para iniciar</div>
@@ -160,46 +160,46 @@
       <!-- Andén S -->
       <div class="obs-card s-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-xs);">
-          <h4>🏢 Sistema S (Observador en el andén)</h4>
+          <h4>🏢 Sistema K (Andén en reposo de laboratorio)</h4>
           <span class="train-status-badge waiting" id="badge-s">En espera</span>
         </div>
         <div class="obs-row">
-          <span class="obs-key">Impacto Detector Trasero (A)</span>
+          <span class="obs-key">Evento P: Impacto Trasero (t, x)</span>
           <span class="obs-val" id="obs-s-a">—</span>
         </div>
         <div class="obs-row">
-          <span class="obs-key">Impacto Detector Delantero (B)</span>
+          <span class="obs-key">Evento Q: Impacto Delantero (t, x)</span>
           <span class="obs-val" id="obs-s-b">—</span>
         </div>
         <div class="obs-row">
-          <span class="obs-key">Diferencia temporal (Δt)</span>
+          <span class="obs-key">Diferencia temporal en K (Δt)</span>
           <span class="obs-val" id="obs-s-dt">—</span>
         </div>
         <div class="obs-speed-row" id="obs-s-verdict">Pulsa "Emitir flash" para iniciar</div>
       </div>
     </div>
 
-    <!-- 2. Fundamento Teórico del Destello de Luz (Galileo vs. Lorentz) -->
+    <!-- 2. Fundamento Teórico del Destello de Luz (Física Clásica vs. Einstein/Lorentz) -->
     <div id="theory-simultaneity" style="margin-top:var(--space-md);">
-      <h3 class="section-heading">Fundamento teórico: Simultaneidad y Tiempos de Impacto (Galileo vs. Lorentz)</h3>
+      <h3 class="section-heading">Fundamento teórico: Simultaneidad Absoluta Clásica vs. Relatividad de Einstein</h3>
 
       <div class="vadd-grid" style="margin-bottom:var(--space-md);">
 
-        <!-- ── GALILEO ── -->
+        <!-- ── FÍSICA CLÁSICA ── -->
         <div class="vadd-card galileo">
 
           <div class="vc-header">
             <div>
-              <div class="vc-title danger-text">🏛️ Galileo — Tiempo Absoluto</div>
-              <div class="vc-sub">La luz se suma con la velocidad del vagón (c ± v)</div>
+              <div class="vc-title danger-text">🏛️ Física Clásica — Tiempo Absoluto</div>
+              <div class="vc-sub">Premisa newtoniana: la simultaneidad es idéntica para todo observador</div>
             </div>
-            <span class="vc-badge danger-badge">✗ Incorrecto</span>
+            <span class="vc-badge danger-badge">✗ Incompatible</span>
           </div>
 
           <!-- Fórmula -->
           <div class="vc-formula-box danger-box">
-            <div style="font-style:italic;font-size:1.05rem;font-weight:600;letter-spacing:0.04em;">
-              t' = t &nbsp;⟹&nbsp; t<sub>A</sub> = t<sub>B</sub> = L₀ / c
+            <div style="font-style:italic;font-size:1.02rem;font-weight:600;letter-spacing:0.04em;">
+              t' = t &nbsp;⟹&nbsp; Δt = Δt' = 0 &nbsp;(Simultaneidad Absoluta)
             </div>
           </div>
 
@@ -215,47 +215,44 @@
             </div>
             <div class="vc-calc-sep"></div>
             <div class="vc-calc-row vc-calc-total">
-              <span class="vc-calc-lbl">Desfase Δt</span>
+              <span class="vc-calc-lbl">Desfase temporal Δt</span>
               <span class="vc-calc-big danger-text" id="calc-g-dt" style="font-size:1rem;">0.00 s</span>
             </div>
           </div>
 
           <div class="vc-verdict danger-verdict">
-            ⚠ Asume que <strong>c se suma con v del vagón</strong>. Si la luz avanza a c+v para el andén, se viola el 2.º Postulado de Einstein — los dos impactos siempre serían simultáneos.
+            ⚠ <strong>Incompatibilidad clásica:</strong> Si el tiempo fuese absoluto (<code>t' = t</code>), dos eventos simultáneos en el vagón obligatoriamente deberían ser simultáneos en el andén. Pero si la luz viaja a rapidez fija <code>c</code> para ambos observadores, esta premisa se vuelve imposible.
           </div>
 
         </div>
 
-        <!-- ── LORENTZ / EINSTEIN ── -->
+        <!-- ── EINSTEIN / LORENTZ ── -->
         <div class="vadd-card lorentz">
 
           <div class="vc-header">
             <div>
-              <div class="vc-title success-text">⚡ Lorentz / Einstein — Simultaneidad Relativa</div>
-              <div class="vc-sub">c invariante para todo observador → tiempos se dessincronizan</div>
+              <div class="vc-title success-text">⚡ Einstein / Lorentz — Simultaneidad Relativa</div>
+              <div class="vc-sub">c invariante en todo SRI → los tiempos en el andén se desincronizan</div>
             </div>
-            <span class="vc-badge success-badge">✓ Correcto</span>
+            <span class="vc-badge success-badge">✓ Realidad Física</span>
           </div>
 
           <!-- Fórmulas con fracción -->
           <div class="vc-formula-box success-box">
             <div style="display:flex;flex-direction:column;gap:6px;align-items:center;">
-              <div class="vc-frac-eq" style="font-size:0.92rem;">
+              <div class="vc-frac-eq" style="font-size:0.90rem;">
                 t<sub>A</sub>&nbsp;=&nbsp;
                 <span class="vc-frac">
                   <span class="vc-frac-num">L₀ / c</span>
                   <span class="vc-frac-denom">k</span>
                 </span>
                 &ensp;,&ensp;
-                t<sub>B</sub>&nbsp;=&nbsp;
-                <span class="vc-frac">
-                  <span class="vc-frac-num">L₀ / c</span>
-                  <span class="vc-frac-denom">1 / k</span>
-                </span>
-                &ensp;=&ensp; (L₀/c)·k
+                t<sub>B</sub>&nbsp;=&nbsp; (L₀ / c) · k
+                &ensp;⟹&nbsp;
+                Δt = t<sub>B</sub> − t<sub>A</sub> = γ · <span class="vc-frac"><span class="vc-frac-num">v · d₀</span><span class="vc-frac-denom">c²</span></span>
               </div>
               <div style="font-size:0.78rem;color:var(--color-muted);font-style:italic;">
-                donde k = √((1+β)/(1−β)) &nbsp;—&nbsp; factor de corrimiento Doppler relativista
+                d₀ = 2L₀ (longitud propia del vagón) &nbsp;·&nbsp; k = √((1+β)/(1−β)) &nbsp;(Factor Doppler Bondi)
               </div>
             </div>
           </div>
@@ -263,37 +260,108 @@
           <!-- Cálculo numérico -->
           <div class="vc-calc-box success-calc">
             <div class="vc-calc-row">
-              <span class="vc-calc-lbl">Impacto detector trasero A</span>
+              <span class="vc-calc-lbl">Impacto detector trasero A (t<sub>A</sub>)</span>
               <span class="vc-calc-val" style="color:var(--color-accent);" id="calc-l-ta">0.50 s</span>
             </div>
             <div class="vc-calc-row">
-              <span class="vc-calc-lbl">Impacto detector delantero B</span>
+              <span class="vc-calc-lbl">Impacto detector delantero B (t<sub>B</sub>)</span>
               <span class="vc-calc-val" style="color:var(--color-accent-2);" id="calc-l-tb">2.00 s</span>
             </div>
             <div class="vc-calc-sep"></div>
             <div class="vc-calc-row vc-calc-total">
-              <span class="vc-calc-lbl">Desfase Δt</span>
+              <span class="vc-calc-lbl">Desfase temporal Δt</span>
               <span class="vc-calc-big success-text" id="calc-l-dt" style="font-size:1rem;">1.50 s</span>
             </div>
           </div>
 
           <div class="vc-verdict success-verdict">
-            ✓ Con <strong>c constante</strong>: el trasero A avanza al encuentro de la luz (llega antes) y el delantero B huye de ella (llega después). Los impactos <strong>no son simultáneos para S</strong>, aunque sí lo sean en S'.
+            ✓ <strong>2.º Postulado en acción:</strong> Como <code>c</code> es universal, el detector trasero A avanza al encuentro del pulso (llega antes a <code>0.50 s</code>) y el delantero B se aleja (llega después a <code>2.00 s</code>). Dos eventos simultáneos en K' <strong>NO son simultáneos en K</strong>.
           </div>
 
         </div>
       </div>
     </div>
 
-    <!-- 3. Insight de Simultaneidad -->
+    <!-- 3. Cuantificación Rigurosa de Eventos Espacio-Temporales (RE.pdf diapositivas 51-55) -->
+    <div class="info-box accent-left" style="margin-top:var(--space-md);margin-bottom:var(--space-md);">
+      <h3 style="display:flex;align-items:center;gap:8px;">
+        <span>📐 Cuantificación de los Tres Eventos Clave (Dr. Guillermo Rubilar — RE.pdf)</span>
+      </h3>
+      <p style="font-size:0.86rem;line-height:1.6;margin-bottom:var(--space-sm);color:var(--color-text-dim);">
+        Al sincronizar los relojes en el origen común <strong style="color:var(--color-text);">O</strong> cuando se enciende la lámpara central, las Transformaciones de Lorentz inversas conectan las coordenadas espacio-temporales <code>(ct', x')</code> de la cabina con <code>(ct, x)</code> del andén:
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table style="width:100%;font-size:0.83rem;border-collapse:collapse;text-align:left;font-family:var(--font-mono);">
+          <thead>
+            <tr style="border-bottom:1px solid var(--color-border);color:var(--color-muted);">
+              <th style="padding:6px 8px;">Evento</th>
+              <th style="padding:6px 8px;">Descripción física</th>
+              <th style="padding:6px 8px;color:var(--color-accent-2);">Vagón K' (ct', x')</th>
+              <th style="padding:6px 8px;color:var(--color-accent);">Andén K (ct, x)</th>
+              <th style="padding:6px 8px;color:var(--color-success);">Relación Doppler k</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+              <td style="padding:8px;font-weight:700;">O</td>
+              <td style="padding:8px;font-family:var(--font-sans);">Emisión del flash en el centro</td>
+              <td style="padding:8px;color:var(--color-accent-2);">(0, 0)</td>
+              <td style="padding:8px;color:var(--color-accent);">(0, 0)</td>
+              <td style="padding:8px;color:var(--color-muted);">Origen sincrónico</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+              <td style="padding:8px;font-weight:700;color:var(--color-accent);">P</td>
+              <td style="padding:8px;font-family:var(--font-sans);">Impacto en pared trasera (Det. A)</td>
+              <td style="padding:8px;color:var(--color-accent-2);">(d₀/2, −d₀/2)</td>
+              <td style="padding:8px;color:var(--color-accent);">(γ·<span style="font-size:0.75rem;">d₀/2</span>·(1−β), −γ·<span style="font-size:0.75rem;">d₀/2</span>·(1−β))</td>
+              <td style="padding:8px;color:var(--color-success);">t<sub>A</sub> = (L₀/c) / k</td>
+            </tr>
+            <tr>
+              <td style="padding:8px;font-weight:700;color:var(--color-accent-2);">Q</td>
+              <td style="padding:8px;font-family:var(--font-sans);">Impacto en pared delantera (Det. B)</td>
+              <td style="padding:8px;color:var(--color-accent-2);">(d₀/2, +d₀/2)</td>
+              <td style="padding:8px;color:var(--color-accent);">(γ·<span style="font-size:0.75rem;">d₀/2</span>·(1+β), +γ·<span style="font-size:0.75rem;">d₀/2</span>·(1+β))</td>
+              <td style="padding:8px;color:var(--color-success);">t<sub>B</sub> = (L₀/c) · k</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:var(--space-xs);padding-top:var(--space-xs);border-top:1px dashed var(--color-border);font-size:0.83rem;color:var(--color-text-dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span><strong>Desfase temporal exacto en K:</strong> <code>Δt_PQ = t_Q − t_P = γ · (v·d₀ / c²) &gt; 0</code></span>
+        <span style="color:var(--color-accent);">d₀ = 2L₀ (longitud propia en reposo)</span>
+      </div>
+    </div>
+
+    <!-- 4. Profundización Epistemológica: ¿Por qué cambia de tamaño el tren? Medir vs. Ver -->
+    <div class="info-box accent-purple" style="margin-bottom:var(--space-md);">
+      <h3 style="color:var(--color-accent-2);">🔍 ¿Por qué el tren cambia de tamaño con la velocidad? — Medir vs. Ver</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--space-md);margin-top:var(--space-xs);font-size:0.85rem;line-height:1.55;">
+        <div>
+          <strong style="color:var(--color-accent);">1. Medida de Coordenadas (Contracción de Lorentz):</strong>
+          <p style="margin:4px 0 0 0;color:var(--color-text-dim);">
+            En el andén (K), la longitud del tren no es una propiedad absoluta, sino el conjunto de posiciones de sus extremos registradas al <em>mismo instante de tiempo t</em>. Como el espacio y el tiempo están entrelazados, esta distancia se contrae estrictamente a lo largo del eje X según <code>L = L₀ / γ = L₀√(1 − β²)</code>. La altura y el ancho <strong>no cambian</strong>. Sin esta contracción, el cálculo del tiempo de vuelo de la luz daría un desfase erróneo proporcional a <code>γ²</code> en lugar de <code>γ</code>.
+          </p>
+        </div>
+        <div>
+          <strong style="color:var(--color-success);">2. Visión Óptica Retiniana (Efecto Terrell-Penrose, 1959):</strong>
+          <p style="margin:4px 0 0 0;color:var(--color-text-dim);">
+            Si fotografiaras el tren a <code>0.95c</code> con una cámara ultrarrápida, <strong>¡no lo verías aplastado como un acordeón!</strong> La luz de la esquina trasera recorre más distancia hasta la lente que la de la esquina delantera, requiriendo salir antes. Esta diferencia en los tiempos de vuelo de los fotones compensa la contracción visual, haciendo que el tren parezca <strong>ópticamente rotado en 3D</strong> en un ángulo <code>θ = arcsin(v/c)</code>. La simulación modela las coordenadas de laboratorio reales, no la ilusión óptica de la retina.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Insight de Simultaneidad -->
     <div class="insight-box" id="insight-simultaneity" style="margin-top:var(--space-md);margin-bottom:var(--space-xl);">
       <div class="insight-title">💡 La clave de la Relatividad: ¿Por qué la simultaneidad no es absoluta?</div>
       <div style="display:flex;flex-direction:column;gap:var(--space-sm);font-size:0.88rem;line-height:1.6;margin-top:var(--space-xs);">
         <p style="margin:0;">
-          <strong style="color:var(--color-accent-2);">1. En el vagón (S' en reposo propio):</strong> La bombilla está exactamente en el centro y las paredes están a la misma distancia <code>L₀</code>. Como la luz viaja a rapidez <code>c</code> en ambas direcciones, alcanza los detectores A y B <strong>al mismo tiempo exacto (simultáneos, Δt' = 0)</strong>.
+          <strong style="color:var(--color-accent-2);">1. En el vagón (K' en reposo propio):</strong> La bombilla está exactamente en el centro y las paredes están a la misma distancia <code>L₀</code>. Como la luz viaja a rapidez <code>c</code> en ambas direcciones, alcanza los detectores A y B <strong>al mismo tiempo exacto (simultáneos, Δt' = 0)</strong>.
         </p>
         <p style="margin:0;">
-          <strong style="color:var(--color-accent);">2. En el andén (S ve pasar el vagón a +β·c):</strong> La luz también viaja a rapidez <code>c</code> en ambas direcciones. Pero mientras la luz viaja, el detector trasero A <em>avanza al encuentro</em> de la luz (recorre menos distancia), mientras el detector delantero B <em>se aleja huyendo</em> de la luz. Por tanto, la luz impacta en A <strong>antes</strong> que en B (<code>t_A &lt; t_B</code>, <strong>no simultáneos</strong>).
+          <strong style="color:var(--color-accent);">2. En el andén (K ve pasar el vagón a +β·c):</strong> La luz también viaja a rapidez <code>c</code> en ambas direcciones. Pero mientras la luz viaja, el detector trasero A <em>avanza al encuentro</em> de la luz (recorre menos distancia), mientras el detector delantero B <em>se aleja huyendo</em> de la luz. Por tanto, la luz impacta en A <strong>antes</strong> que en B (<code>t_A &lt; t_B</code>, <strong>no simultáneos</strong>).
         </p>
         <p style="margin:0;">
           <strong style="color:var(--color-success);">3. Conclusión fundamental:</strong> Ambos observadores tienen razón en su propio sistema de referencia. La constancia de la velocidad de la luz <code>c</code> exige que <strong>dos sucesos que son simultáneos para un observador, NO lo sean para otro que se mueve respecto a él</strong>.
@@ -356,7 +424,7 @@
           </div>
           <div class="vc-calc-sep"></div>
           <div class="vc-calc-row vc-calc-total">
-            <span class="vc-calc-lbl">u en S =</span>
+            <span class="vc-calc-lbl">u en K =</span>
             <span class="vc-calc-big danger-text" id="vadd-galileo">1.1000 c</span>
           </div>
         </div>
@@ -415,7 +483,7 @@
           </div>
           <div class="vc-calc-sep"></div>
           <div class="vc-calc-row vc-calc-total">
-            <span class="vc-calc-lbl">u en S =</span>
+            <span class="vc-calc-lbl">u en K =</span>
             <span class="vc-calc-big success-text" id="vadd-lorentz">0.8462 c</span>
           </div>
         </div>
@@ -445,14 +513,25 @@
       <div class="insight-title">💡 La clave de la Relatividad: ¿Por qué las velocidades NO se suman linealmente (u ≠ u' + v)?</div>
       <div style="display:flex;flex-direction:column;gap:var(--space-sm);font-size:0.88rem;line-height:1.6;margin-top:var(--space-xs);">
         <p style="margin:0;">
-          <strong style="color:var(--color-accent-2);">1. En el vagón (S' en movimiento a v):</strong> El pasajero lanza una sonda hacia adelante a rapidez propia <code>u'</code> (medida respecto a la cabina con sus propios relojes).
+          <strong style="color:var(--color-accent-2);">1. En el vagón (K' en movimiento a v):</strong> El pasajero lanza una sonda hacia adelante a rapidez propia <code>u'</code> (medida respecto a la cabina con sus propios relojes).
         </p>
         <p style="margin:0;">
-          <strong style="color:var(--color-accent);">2. En el andén (S ve pasar el vagón a +β·c):</strong> Galileo predice que la velocidad observada desde tierra es simplemente la suma directa <code>u = u' + v</code>. Pero para un vagón rápido (ej. 0.8c) y una sonda rápida (ej. 0.6c), Galileo daría <code>1.40c &gt; c</code>. El fantasma rojo en el visor 3D muestra la fantasía clásica imposible.
+          <strong style="color:var(--color-accent);">2. En el andén (K ve pasar el vagón a +β·c):</strong> Galileo predice que la velocidad observada desde tierra es simplemente la suma directa <code>u = u' + v</code>. Pero para un vagón rápido (ej. 0.8c) y una sonda rápida (ej. 0.6c), Galileo daría <code>1.40c &gt; c</code>. El fantasma rojo en el visor 3D muestra la fantasía clásica imposible.
         </p>
         <p style="margin:0;">
           <strong style="color:var(--color-success);">3. Conclusión de Einstein / Lorentz:</strong> Como el tiempo en el vagón no es absoluto y el espacio está contraído, la ley real de composición es <code>u = (u' + v) / (1 + u'·v/c²)</code> (sonda verde en el visor 3D). La velocidad observada <strong>siempre permanece estrictamente menor que c</strong>.
         </p>
+      </div>
+
+      <!-- Derivación de Bondi y Teoremas Fundamentales (RE.pdf diapositivas 42-44) -->
+      <div style="margin-top:var(--space-sm);padding-top:var(--space-sm);border-top:1px dashed rgba(255,255,255,0.1);font-size:0.83rem;line-height:1.6;">
+        <strong style="color:var(--color-accent);">Propiedades fundamentales de la Ley de Composición (Dr. Rubilar):</strong>
+        <ul style="margin:6px 0 0 18px;padding:0;color:var(--color-text-dim);">
+          <li><strong style="color:var(--color-text);">Derivación vía Bondi:</strong> Mediante pulsos sucesivos de radar se demuestra que <code>k_AC = k_AB · k_BC</code>. Al reemplazar <code>k = √((1+β)/(1−β))</code> se obtiene directamente la fórmula relativista sin requerir las transformaciones completas.</li>
+          <li><strong style="color:var(--color-text);">Invarianza de c:</strong> Si se dispara un fotón de luz (<code>u' = c</code>), la velocidad medida en tierra es <code>u = (c + v) / (1 + cv/c²) = (c + v) / (1 + v/c) = c</code>, idéntica para todo observador.</li>
+          <li><strong style="color:var(--color-text);">Límite sublumínico universal:</strong> Si <code>|u'| &lt; c</code> y <code>|v| &lt; c</code>, matemáticamente se garantiza que <code>|u| &lt; c</code> siempre. Ningún objeto masivo puede alcanzar ni superar la velocidad de la luz.</li>
+          <li><strong style="color:var(--color-text);">Principio de Correspondencia:</strong> Si <code>v ≪ c</code> y <code>u' ≪ c</code>, el término <code>u'v/c² ≈ 0</code>, recuperando la ley clásica de Galileo <code>u ≈ u' + v</code>.</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -488,7 +567,7 @@
   <div class="transition-box">
     <p>
       Los postulados imponen una nueva geometría del espaciotiempo.
-      ¿cuál es exactamente la regla de transformación?
+      ¿Cuál es exactamente la regla de transformación?
     </p>
     <a href="panel-b.html" class="next-link">Panel B — Transformaciones de Lorentz</a>
   </div>

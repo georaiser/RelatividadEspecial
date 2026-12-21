@@ -98,7 +98,7 @@
       <!-- Tarjeta S' → S -->
       <div class="transform-card" style="margin-bottom:0;">
         <div class="tc-system sp-system">
-          <div class="tc-sys-label">S' — Reloj en reposo propio (Δx' = 0)</div>
+          <div class="tc-sys-label">K' — Reloj en reposo propio (Δx' = 0)</div>
           <div class="tc-inputs">
             <div class="tc-row">
               <span class="tc-key">Δt₀</span>
@@ -122,7 +122,7 @@
         </div>
 
         <div class="tc-system s-system">
-          <div class="tc-sys-label">S — Medido en laboratorio (movimiento a β·c)</div>
+          <div class="tc-sys-label">K — Medido en laboratorio (movimiento a β·c)</div>
           <div class="tc-inputs">
             <div class="tc-row">
               <span class="tc-key">Δt</span>
@@ -150,7 +150,7 @@
             <tr><td>Ritmo del reloj móvil</td><td>Δt₀ / Δt = 1 / γ</td><td id="d1-tbl-rate">0.8000 (80.0%)</td></tr>
             <tr><td>Doppler transversal (90°)</td><td>f<sub>obs</sub> = f₀ / γ</td><td id="d1-tbl-freq">0.80000 · f₀</td></tr>
             <tr><td>Corrimiento Δλ / λ₀</td><td>γ − 1</td><td id="d1-tbl-dlambda">+0.2500</td></tr>
-            <tr><td>Reloj sim. (S' vs S)</td><td>t' vs t</td><td><span id="clock-sp-t">0.00 s</span> / <span id="clock-s-t">0.00 s</span></td></tr>
+            <tr><td>Reloj sim. (K' vs K)</td><td>t' vs t</td><td><span id="clock-sp-t">0.00 s</span> / <span id="clock-s-t">0.00 s</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -160,7 +160,7 @@
     <div class="canvas-wrapper" style="margin-bottom:var(--space-md);">
       <div class="canvas-title">
         Simulación Interactiva: El Reloj de Luz (Light Clock)
-        <span class="canvas-subtitle">Izquierda: S' en reposo (vertical 2L) &nbsp;·&nbsp; Derecha: S en movimiento (diagonal c·Δt con triángulo de Pitágoras)</span>
+        <span class="canvas-subtitle">Izquierda: K' en reposo (vertical 2L) &nbsp;·&nbsp; Derecha: K en movimiento (diagonal c·Δt con triángulo de Pitágoras)</span>
       </div>
       <canvas id="canvas-light-clock"></canvas>
       <div class="anim-controls">
@@ -181,14 +181,14 @@
       <div class="py-step">
         <span class="py-step-num">1</span>
         <div>
-          <strong>En el marco propio S' (reloj en reposo, <code>Δx' = 0</code>):</strong> El pulso de luz sube y baja verticalmente una distancia <code>2L</code> a rapidez <code>c</code>. Ese intervalo medido en el mismo punto espacial es el <strong>tiempo propio</strong>:
+          <strong>En el marco propio K' (reloj en reposo, <code>Δx' = 0</code>):</strong> El pulso de luz sube y baja verticalmente una distancia <code>2L</code> a rapidez <code>c</code>. Ese intervalo medido en el mismo punto espacial es el <strong>tiempo propio</strong>:
           <br/><code>Δt₀ = 2L / c  ⟹  L = c · Δt₀ / 2</code>
         </div>
       </div>
       <div class="py-step">
         <span class="py-step-num">2</span>
         <div>
-          <strong>En el laboratorio S (reloj moviéndose a velocidad <code>v = βc</code>):</strong> Mientras el fotón sube al espejo superior en un tiempo <code>Δt / 2</code>, el reloj avanza horizontalmente <code>v · Δt / 2</code>. Por el <strong>2.º postulado</strong>, el fotón viaja por la hipotenusa a la <em>misma rapidez invariante</em> <code>c</code>, recorriendo <code>c · Δt / 2</code>.
+          <strong>En el laboratorio K (reloj moviéndose a velocidad <code>v = βc</code>):</strong> Mientras el fotón sube al espejo superior en un tiempo <code>Δt / 2</code>, el reloj avanza horizontalmente <code>v · Δt / 2</code>. Por el <strong>2.º postulado</strong>, el fotón viaja por la hipotenusa a la <em>misma rapidez invariante</em> <code>c</code>, recorriendo <code>c · Δt / 2</code>.
         </div>
       </div>
       <div class="py-step">
@@ -235,7 +235,7 @@
         <div class="ev-year">1941 — Rossi &amp; Hall · 1977 — CERN (Bailey et al.)</div>
         <div class="ev-title">3. Muones Cósmicos y Anillo de Almacenamiento del CERN</div>
         <div class="ev-body">
-          Los muones tienen una vida media en reposo de solo <code>τ₀ = 2.2 μs</code>. Creados por rayos cósmicos a <code>10 km</code> de altura viajando a <code>0.998c</code> (<code>γ ≈ 15.8</code>), logran llegar a la superficie terrestre porque su vida vista desde la Tierra se dilata a <code>τ = γτ₀ ≈ 34.8 μs</code>. En <strong>1977, en el CERN</strong> (Bailey et al.), se almacenaron muones en un anillo magnético a <code>v = 0.9994c</code> (<code>γ ≈ 29.3</code>): su vida media aumentó casi <strong>30 veces</strong> hasta <code>τ ≈ 64.4 μs</code>, confirmando <code>Δt = γΔt₀</code> con una precisión del <code>0.1%</code>.
+          Los muones tienen una vida media en reposo de solo <code>τ₀ = 2.2 μs</code>. Creados por rayos cósmicos a <code>10 km</code> de altura viajando a <code>0.998c</code> (<code>γ ≈ 15.8</code>), logran llegar a la superficie terrestre porque su vida vista desde la Tierra se dilata a <code>τ = γτ₀ ≈ 34.8 μs</code>. En <strong>1977, en el CERN</strong> (Bailey et al.), se almacenaron muones en un anillo magnético a <code>v ≈ 0.99942c</code> (<code>γ ≈ 29.3</code>; para el redondeo <code>0.9994c</code>, <code>γ ≈ 28.9</code> y <code>γ − 1 ≈ 28</code>): su vida media aumentó casi <strong>30 veces</strong> hasta <code>τ ≈ 64.4 μs</code>, confirmando <code>Δt = γΔt₀</code> con una precisión del <code>0.1%</code>.
         </div>
       </div>
 
@@ -281,7 +281,7 @@
       <!-- Tarjeta L0 → L -->
       <div class="transform-card" style="margin-bottom:0;">
         <div class="tc-system sp-system">
-          <div class="tc-sys-label">S' — Longitud Propia en Reposo (L₀)</div>
+          <div class="tc-sys-label">K' — Longitud Propia en Reposo (L₀)</div>
           <div class="tc-inputs">
             <div class="tc-row">
               <span class="tc-key">L₀</span>
@@ -304,7 +304,7 @@
         </div>
 
         <div class="tc-system s-system">
-          <div class="tc-sys-label">S — Longitud Medida en Movimiento (L)</div>
+          <div class="tc-sys-label">K — Longitud Medida en Movimiento (L)</div>
           <div class="tc-inputs">
             <div class="tc-row">
               <span class="tc-key">L</span>
@@ -426,7 +426,7 @@
       <div class="py-step">
         <span class="py-step-num">1</span>
         <div>
-          <strong>¿Cómo se mide la longitud de un objeto en movimiento?</strong> Si una barra está fija en <code>S'</code>, su longitud propia es <code>L₀ = x₂' − x₁' = Δx'</code>. Para medir su longitud <code>L = x₂ − x₁ = Δx</code> desde el laboratorio <code>S</code> mientras se mueve, debemos registrar las posiciones de sus dos extremos <strong>en el mismo instante en S</strong>, es decir, con <code>Δt = t₂ − t₁ = 0</code>.
+          <strong>¿Cómo se mide la longitud de un objeto en movimiento?</strong> Si una barra está fija en <code>K'</code>, su longitud propia es <code>L₀ = x₂' − x₁' = Δx'</code>. Para medir su longitud <code>L = x₂ − x₁ = Δx</code> desde el laboratorio <code>K</code> mientras se mueve, debemos registrar las posiciones de sus dos extremos <strong>en el mismo instante en K</strong>, es decir, con <code>Δt = t₂ − t₁ = 0</code>.
         </div>
       </div>
       <div class="py-step">
@@ -476,11 +476,11 @@
           Un atleta corre a <code>β = 0.866c (γ = 2)</code> con una pértiga de longitud propia <code>10 m</code> hacia un granero de <code>5 m</code> que tiene puertas delantera y trasera. ¿Puede encerrarse la pértiga entera dentro del granero?
         </p>
         <div class="cs-perspective-box">
-          <strong style="color:var(--color-accent);">Perspectiva del Granero (S):</strong>
+          <strong style="color:var(--color-accent);">Perspectiva del Granero (K):</strong>
           <br/>La pértiga en movimiento se contrae a <code>L = 10 m / 2 = 5 m</code>. Cabe exactamente en el granero de <code>5 m</code> y ambas puertas se cierran y abren en el mismo instante (<code>Δt = 0</code>).
         </div>
         <div class="cs-perspective-box" style="margin-top:6px;">
-          <strong style="color:var(--color-accent-2);">Perspectiva del Corredor (S'):</strong>
+          <strong style="color:var(--color-accent-2);">Perspectiva del Corredor (K'):</strong>
           <br/>La pértiga mide <code>10 m</code> y el granero se contrae a <code>5 m / 2 = 2.5 m</code>. ¿Cómo no choca? Porque por transformación de Lorentz (<code>Δt' = −γvΔx/c² ≠ 0</code>) <strong>las dos puertas no se cierran simultáneamente</strong>: la puerta de salida se cierra y vuelve a abrirse cuando entra la punta, y recién después se cierra la puerta de entrada cuando pasa la cola.
         </div>
       </div>
@@ -640,11 +640,11 @@
       <!-- 3. Espacio-Tiempo 4D y Relatividad General -->
       <div class="case-study-card" style="border-color:rgba(79,158,255,0.35);">
         <div class="cs-header">
-          <h4>🌌 3. Espacio-Tiempo 4D y Relatividad General (1908–1915)</h4>
+          <h4>🌌 3. Espacio-Tiempo 4D y Relatividad General (1908–1916)</h4>
           <span class="cs-badge badge-green">Δs² = c²Δt² − Δx²</span>
         </div>
         <p style="font-size:0.84rem;line-height:1.55;color:var(--color-text-dim);margin:0;">
-          Al eliminar el tiempo absoluto, Hermann Minkowski demostró en 1908 que el espacio y el tiempo están entrelazados en un único <strong>espacio-tiempo de 4 dimensiones</strong> cuyo intervalo <code>Δs²</code> es invariante. Esta estructura geométrica fue la base indispensable para que Einstein formulara en <strong>1915 la Teoría General de la Relatividad</strong>, en la que la gravedad deja de ser una fuerza instantánea a distancia y se explica como la <strong>curvatura del espacio-tiempo</strong> producida por la masa y la energía.
+          Al eliminar el tiempo absoluto, Hermann Minkowski demostró en 1908 que el espacio y el tiempo están entrelazados en un único <strong>espacio-tiempo de 4 dimensiones</strong> cuyo intervalo <code>Δs²</code> es invariante. Esta estructura geométrica fue la base indispensable para que Einstein formulara y completara en <strong>1915–1916 la Teoría General de la Relatividad</strong>, en la que la gravedad deja de ser una fuerza instantánea a distancia y se explica como la <strong>curvatura del espacio-tiempo</strong> producida por la masa y la energía.
         </p>
       </div>
 
