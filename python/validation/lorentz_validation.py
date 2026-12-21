@@ -3,13 +3,13 @@ lorentz_validation.py
 =====================
 Validación independiente del motor físico JavaScript (lorentz.js).
 
-Calcula las mismas magnitudes que lorentz.js usando Python+NumPy
+Calcula las mismas magnitudes que lorentz.js usando Python
 para verificar consistencia numérica.
 
 Uso:
-    python lorentz_validation.py
+    python3 lorentz_validation.py
 
-Requiere: Python 3.8+, numpy
+Requiere: Python 3.9+ (solo biblioteca estándar: math)
 """
 
 import math
@@ -29,7 +29,7 @@ def gamma(beta: float) -> float:
 
 def lorentz_transform(x: float, t: float, beta: float) -> tuple[float, float]:
     """
-    Transforma (x, t) del sistema S a S' con velocidad β·c.
+    Transforma (x, t) del sistema K a K' con velocidad β·c.
 
     x' = γ (x − β t)
     t' = γ (t − β x)
@@ -41,7 +41,7 @@ def lorentz_transform(x: float, t: float, beta: float) -> tuple[float, float]:
 
 
 def inverse_transform(xp: float, tp: float, beta: float) -> tuple[float, float]:
-    """Transforma de S' a S (equivalente a β → −β)."""
+    """Transforma de K' a K (equivalente a β → −β)."""
     return lorentz_transform(xp, tp, -beta)
 
 
@@ -85,8 +85,8 @@ def run_tests():
     for x, t, b in cases:
         xp, tp = lorentz_transform(x, t, b)
         x2, t2 = inverse_transform(xp, tp, b)
-        print(f"  S: ({x}, {t}), β={b}  →  S': ({xp:.4f}, {tp:.4f})")
-        print(f"   Inversa:  S': ({xp:.4f}, {tp:.4f})  →  S: ({x2:.4f}, {t2:.4f})  ✓")
+        print(f"  K: ({x}, {t}), β={b}  →  K': ({xp:.4f}, {tp:.4f})")
+        print(f"   Inversa:  K': ({xp:.4f}, {tp:.4f})  →  K: ({x2:.4f}, {t2:.4f})  ✓")
     print()
 
     # Test 3: Invarianza del intervalo
@@ -104,7 +104,7 @@ def run_tests():
         ds2_Sp = spacetime_interval(x2p - x1p, t2p - t1p)
         tipo = classify_interval(ds2_S)
         invariante = abs(ds2_S - ds2_Sp) < 1e-10
-        print(f"  Δs²(S)={ds2_S:.4f}  Δs²(S')={ds2_Sp:.4f}"
+        print(f"  Δs²(K)={ds2_S:.4f}  Δs²(K')={ds2_Sp:.4f}"
               f"  tipo={tipo}  invariante={'✓' if invariante else '✗'}")
     print()
 
