@@ -26,8 +26,10 @@
      CONSTANTES FÍSICAS Y DE ESCALA 3D
   ══════════════════════════════════════════════════════════ */
   const L0 = 6.0;              // Semilongitud propia del vagón en reposo (unidades 3D)
-  const T_EMIT = 1.0;          // Tiempo propio de impacto en S' (segundos virtuales)
-  const SPEED_C = L0 / T_EMIT; // Rapidez de la luz (6.0 u/s)
+  const L0_PHYS = 1.0;         // Semilongitud propia física (1.00 s-luz, con c = 1 s-luz/s)
+  const T_EMIT = 1.0;          // Tiempo propio de impacto en K' (segundos)
+  const SPEED_C = L0 / T_EMIT; // Rapidez de la luz en escena 3D (6.0 u/s)
+  const Y_BEAM = 2.15;         // Altura común de bombilla, detectores, fotones y sonda
   const SECONDS_REAL = 4.0;    // Duración de la animación en segundos reales
 
   const bondik = (β) => Math.sqrt((1 + β) / (1 - β));
@@ -59,6 +61,8 @@
   const hudCamIcon       = document.getElementById('hud-cam-icon');
   const hudCamName       = document.getElementById('hud-cam-name');
   const hudHint          = document.getElementById('hud-hint');
+  const hudClock         = document.getElementById('hud-clock');
+  const hudLegend        = document.getElementById('hud-legend');
 
   const sliderEl         = document.getElementById('speed-slider');
   const betaRd           = document.getElementById('beta-readout');
@@ -99,15 +103,59 @@
      THREE.JS ENGINE SETUP
   ══════════════════════════════════════════════════════════ */
   let scene, camera, renderer, controls;
+  let initialized = false;
   let platformGroup, wagonGroup, bulbMesh, bulbLight;
   let detectorAMesh, detectorBMesh, shockwaveA, shockwaveB;
+  let labelDetA, labelDetB, labelEmitO, labelEvP, labelEvQ;
   let pulseLeftMesh, pulseRightMesh, laserBeamLeft, laserBeamRight;
-  let probeMesh, galileoGhostMesh, probeLaser;
+  let probeMesh, galileoGhostMesh, probeLaser, refLightMesh, refLightBeam;
   let observerSGroup, starfield;
   let emitMarker, eventMarkerA, eventRingA, eventMarkerB, eventRingB;
 
+  function createLabelSprite(text, colorHex, bgRgba) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 96;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Cápsula de fondo
+    ctx.fillStyle = bgRgba || 'rgba(9, 17, 30, 0.82)';
+    ctx.strokeStyle = colorHex || '#4f9eff';
+    ctx.lineWidth = 4;
+    const r = 18;
+    const x = 16, y = 16, w = 224, h = 64;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = colorHex || '#e2e8f0';
+    ctx.font = 'bold 34px Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(2.4, 0.9, 1);
+    return sprite;
+  }
+
   function initThree() {
-    if (!container) return;
+    if (!container || initialized) return;
+    initialized = true;
 
     // Escena
     scene = new THREE.Scene();
@@ -207,8 +255,8 @@
   function buildRailwayAndPlatform() {
     platformGroup = new THREE.Group();
 
-    // 1. Suelo de balasto y grilla
-    const groundGeo = new THREE.PlaneGeometry(160, 60);
+    // 1. Suelo de balasto y grilla (extendido para β altos)
+    const groundGeo = new THREE.PlaneGeometry(260, 70);
     const groundMat = new THREE.MeshStandardMaterial({
       color: 0x0f172a,
       roughness: 0.9,
@@ -216,47 +264,47 @@
     });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.05;
+    ground.position.set(50, -0.05, 0);
     platformGroup.add(ground);
 
     // 2. Rieles de acero a lo largo de X
     const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 });
-    const railGeo = new THREE.BoxGeometry(160, 0.2, 0.15);
+    const railGeo = new THREE.BoxGeometry(260, 0.2, 0.15);
 
     const railLeft = new THREE.Mesh(railGeo, railMat);
-    railLeft.position.set(20, 0.15, -1.1);
+    railLeft.position.set(50, 0.15, -1.1);
     platformGroup.add(railLeft);
 
     const railRight = new THREE.Mesh(railGeo, railMat);
-    railRight.position.set(20, 0.15, 1.1);
+    railRight.position.set(50, 0.15, 1.1);
     platformGroup.add(railRight);
 
     // Traviesas de madera entre los rieles
     const tieMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
     const tieGeo = new THREE.BoxGeometry(0.5, 0.15, 2.8);
-    for (let x = -50; x <= 90; x += 1.8) {
+    for (let x = -75; x <= 175; x += 2.0) {
       const tie = new THREE.Mesh(tieGeo, tieMat);
       tie.position.set(x, 0.08, 0);
       platformGroup.add(tie);
     }
 
     // 3. Andén de la Estación (Plataforma elevada a la derecha de las vías)
-    const platGeo = new THREE.BoxGeometry(160, 0.6, 6);
+    const platGeo = new THREE.BoxGeometry(260, 0.6, 6);
     const platMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
     const platform = new THREE.Mesh(platGeo, platMat);
-    platform.position.set(20, 0.3, 4.6);
+    platform.position.set(50, 0.3, 4.6);
     platformGroup.add(platform);
 
     // Línea de seguridad amarilla del andén
-    const lineGeo = new THREE.BoxGeometry(160, 0.02, 0.15);
+    const lineGeo = new THREE.BoxGeometry(260, 0.02, 0.15);
     const lineMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
     const safeLine = new THREE.Mesh(lineGeo, lineMat);
-    safeLine.position.set(20, 0.61, 1.9);
+    safeLine.position.set(50, 0.61, 1.9);
     platformGroup.add(safeLine);
 
     // 4. Farolas en el fondo del andén (z = 7.2)
     const lampMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6 });
-    for (let lx = -35; lx <= 75; lx += 25) {
+    for (let lx = -50; lx <= 150; lx += 25) {
       const poleGeo = new THREE.CylinderGeometry(0.08, 0.1, 4.5, 12);
       const pole = new THREE.Mesh(poleGeo, lampMat);
       pole.position.set(lx, 2.5, 7.2);
@@ -296,21 +344,25 @@
     platformGroup.add(observerSGroup);
 
     // 6. Marcador vertical de emisión en el andén (x = 0)
-    const markerGeo = new THREE.CylinderGeometry(0.03, 0.03, 6, 8);
+    const markerGeo = new THREE.CylinderGeometry(0.03, 0.03, 5.2, 8);
     const markerMat = new THREE.MeshBasicMaterial({ color: 0x4f9eff, transparent: true, opacity: 0.55 });
     emitMarker = new THREE.Mesh(markerGeo, markerMat);
-    emitMarker.position.set(0, 3.0, 0);
+    emitMarker.position.set(0, 2.6, 0);
     platformGroup.add(emitMarker);
 
-    // 7. Marcadores de Eventos de Impacto en el Andén (Espacio-Tiempo fijo en S)
-    const evMarkerGeo = new THREE.CylinderGeometry(0.04, 0.04, 5, 8);
+    labelEmitO = createLabelSprite('O (x=0)', '#60a5fa');
+    labelEmitO.position.set(0, 5.6, 0);
+    platformGroup.add(labelEmitO);
+
+    // 7. Marcadores de Eventos de Impacto en el Andén (Espacio-Tiempo fijo en K)
+    const evMarkerGeo = new THREE.CylinderGeometry(0.04, 0.04, 4.8, 8);
     const evRingGeo   = new THREE.RingGeometry(0.3, 0.65, 24);
     evRingGeo.rotateX(-Math.PI / 2);
 
-    // Evento A (Impacto Trasero en x_A)
+    // Evento P (Impacto Trasero en x_P)
     const matA = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0 });
     eventMarkerA = new THREE.Mesh(evMarkerGeo, matA);
-    eventMarkerA.position.set(0, 2.5, 0);
+    eventMarkerA.position.set(0, 2.4, 0);
     platformGroup.add(eventMarkerA);
 
     const ringMatA = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0, side: THREE.DoubleSide });
@@ -318,16 +370,26 @@
     eventRingA.position.set(0, 0.62, 1.9);
     platformGroup.add(eventRingA);
 
-    // Evento B (Impacto Delantero en x_B)
+    labelEvP = createLabelSprite('Evento P', '#34d399');
+    labelEvP.position.set(0, 5.2, 0);
+    labelEvP.visible = false;
+    platformGroup.add(labelEvP);
+
+    // Evento Q (Impacto Delantero en x_Q)
     const matB = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0 });
     eventMarkerB = new THREE.Mesh(evMarkerGeo, matB);
-    eventMarkerB.position.set(0, 2.5, 0);
+    eventMarkerB.position.set(0, 2.4, 0);
     platformGroup.add(eventMarkerB);
 
     const ringMatB = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0, side: THREE.DoubleSide });
     eventRingB = new THREE.Mesh(evRingGeo, ringMatB);
     eventRingB.position.set(0, 0.62, 1.9);
     platformGroup.add(eventRingB);
+
+    labelEvQ = createLabelSprite('Evento Q', '#fbbf24');
+    labelEvQ.position.set(0, 5.2, 0);
+    labelEvQ.visible = false;
+    platformGroup.add(labelEvQ);
 
     scene.add(platformGroup);
   }
@@ -412,41 +474,49 @@
     passBody.position.set(0, 1.35, 0);
     wagonGroup.add(passBody);
 
-    // 6. Bombilla de Flash
+    // 6. Bombilla de Flash (alineada a la misma altura Y_BEAM que los detectores y pulsos)
     const bulbGeo = new THREE.SphereGeometry(0.22, 16, 16);
     const bulbMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
     bulbMesh = new THREE.Mesh(bulbGeo, bulbMat);
-    bulbMesh.position.set(0, 2.4, 0);
+    bulbMesh.position.set(0, Y_BEAM, 0);
     wagonGroup.add(bulbMesh);
 
     bulbLight = new THREE.PointLight(0xfde047, 0, 15);
-    bulbLight.position.set(0, 2.4, 0);
+    bulbLight.position.set(0, Y_BEAM, 0);
     wagonGroup.add(bulbLight);
 
-    // 7. Detector A (Trasero, cara interior calibrada en -L0)
-    const detGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.15, 16);
+    // 7. Detector A (Trasero, evento P, cara interior calibrada en -L0)
+    const detGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.15, 16);
     detGeo.rotateZ(Math.PI / 2);
     const detAMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
     detectorAMesh = new THREE.Mesh(detGeo, detAMat);
-    detectorAMesh.position.set(-L0 + 0.1, 1.6, 0);
+    detectorAMesh.position.set(-L0 + 0.1, Y_BEAM, 0);
     wagonGroup.add(detectorAMesh);
 
-    const shockGeo = new THREE.RingGeometry(0.4, 0.6, 24);
+    const shockGeo = new THREE.RingGeometry(0.38, 0.58, 24);
     shockGeo.rotateY(Math.PI / 2);
     const shockMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0, side: THREE.DoubleSide });
     shockwaveA = new THREE.Mesh(shockGeo, shockMat);
-    shockwaveA.position.set(-L0 + 0.15, 1.6, 0);
+    shockwaveA.position.set(-L0 + 0.15, Y_BEAM, 0);
     wagonGroup.add(shockwaveA);
 
-    // 8. Detector B (Delantero, cara interior calibrada en +L0)
+    labelDetA = createLabelSprite('Det. A (P)', '#34d399');
+    labelDetA.position.set(-L0 + 0.4, 3.65, 0);
+    wagonGroup.add(labelDetA);
+
+    // 8. Detector B (Delantero, evento Q, cara interior calibrada en +L0)
     const detBMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
     detectorBMesh = new THREE.Mesh(detGeo, detBMat);
-    detectorBMesh.position.set(L0 - 0.1, 1.6, 0);
+    detectorBMesh.position.set(L0 - 0.1, Y_BEAM, 0);
     wagonGroup.add(detectorBMesh);
 
     shockwaveB = new THREE.Mesh(shockGeo, shockMat.clone());
-    shockwaveB.position.set(L0 - 0.15, 1.6, 0);
+    shockwaveB.position.set(L0 - 0.15, Y_BEAM, 0);
     wagonGroup.add(shockwaveB);
+
+    labelDetB = createLabelSprite('Det. B (Q)', '#fbbf24');
+    labelDetB.position.set(L0 - 0.4, 3.65, 0);
+    wagonGroup.add(labelDetB);
 
     // 9. Ruedas
     const wheelGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.18, 16);
@@ -513,10 +583,24 @@
     // Marcador fantasma clásico de Galileo (u' + v)
     const ghostGeo = new THREE.ConeGeometry(0.28, 0.85, 12);
     ghostGeo.rotateZ(-Math.PI / 2);
-    const ghostMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, wireframe: true, transparent: true, opacity: 0.75 });
+    const ghostMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, wireframe: true, transparent: true, opacity: 0.8 });
     galileoGhostMesh = new THREE.Mesh(ghostGeo, ghostMat);
     galileoGhostMesh.visible = false;
     scene.add(galileoGhostMesh);
+
+    // Pulso de luz de referencia (c) en modo sonda para evidenciar que Galileo > c y Einstein < c
+    const refGeo = new THREE.SphereGeometry(0.19, 16, 16);
+    const refMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+    refLightMesh = new THREE.Mesh(refGeo, refMat);
+    refLightMesh.visible = false;
+    scene.add(refLightMesh);
+
+    const refBeamGeo = new THREE.CylinderGeometry(0.03, 0.03, 1, 8);
+    refBeamGeo.rotateZ(Math.PI / 2);
+    const refBeamMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.45 });
+    refLightBeam = new THREE.Mesh(refBeamGeo, refBeamMat);
+    refLightBeam.visible = false;
+    scene.add(refLightBeam);
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -575,22 +659,34 @@
 
     // ── GESTIÓN DE SISTEMAS INERCIALES (Principio de Relatividad) ──
     if (isSystemS) {
-      // Sistema S (Andén en reposo):
+      // Sistema K (Andén en reposo):
       // El andén está inmóvil en el origen; el vagón avanza a +v con contracción de Lorentz (L = L₀/γ)
       if (platformGroup) platformGroup.position.set(0, 0, 0);
       if (wagonGroup) {
         wagonGroup.position.set(wagonX, 0, 0);
         wagonGroup.scale.set(1.0 / γ, 1.0, 1.0);
       }
+      // Compensar escala horizontal de las etiquetas del vagón para que el texto no se deforme
+      if (labelDetA) labelDetA.scale.set(2.4 * γ, 0.9, 1);
+      if (labelDetB) labelDetB.scale.set(2.4 * γ, 0.9, 1);
     } else {
-      // Sistema S' (Vagón en reposo propio):
+      // Sistema K' (Vagón en reposo propio):
       // El vagón está en reposo con su longitud propia L₀ (escala 1.0).
       // El andén y las vías se desplazan hacia atrás a velocidad -v (Efecto ventanilla del tren)
       if (wagonGroup) {
         wagonGroup.position.set(0, 0, 0);
         wagonGroup.scale.set(1.0, 1.0, 1.0);
       }
+      if (labelDetA) labelDetA.scale.set(2.4, 0.9, 1);
+      if (labelDetB) labelDetB.scale.set(2.4, 0.9, 1);
       if (platformGroup) platformGroup.position.set(-wagonX, 0, 0);
+    }
+
+    // Reloj HUD en vivo
+    if (hudClock) {
+      hudClock.textContent = isSystemS
+        ? `⏱ Reloj K (Andén): t = ${simTime.toFixed(2)} s`
+        : `⏱ Reloj K' (Vagón): t' = ${simTime.toFixed(2)} s`;
     }
 
     // ── 1. MODO DESTELLO DE LUZ (Simultaneidad) ───────────
@@ -598,6 +694,8 @@
       if (probeMesh) probeMesh.visible = false;
       if (probeLaser) probeLaser.visible = false;
       if (galileoGhostMesh) galileoGhostMesh.visible = false;
+      if (refLightMesh) refLightMesh.visible = false;
+      if (refLightBeam) refLightBeam.visible = false;
 
       // Destello de la bombilla central
       if (bulbMesh && bulbLight) {
@@ -641,13 +739,17 @@
         }
       }
 
-      // Marcadores fijos de Eventos Espacio-Temporales en el Andén (P y Q de RE_rev.pdf)
+      // Marcadores fijos de Eventos Espacio-Temporales en el Andén (P y Q de RE.pdf)
       if (eventMarkerA && eventRingA) {
         eventMarkerA.position.x = xA_S;
         eventRingA.position.x   = xA_S;
         const opA = (isSystemS && isHitA) ? 0.85 : 0;
         eventMarkerA.material.opacity = opA;
         eventRingA.material.opacity   = opA;
+        if (labelEvP) {
+          labelEvP.position.x = xA_S;
+          labelEvP.visible = (isSystemS && isHitA);
+        }
       }
       if (eventMarkerB && eventRingB) {
         eventMarkerB.position.x = xB_S;
@@ -655,9 +757,13 @@
         const opB = (isSystemS && isHitB) ? 0.85 : 0;
         eventMarkerB.material.opacity = opB;
         eventRingB.material.opacity   = opB;
+        if (labelEvQ) {
+          labelEvQ.position.x = xB_S;
+          labelEvQ.visible = (isSystemS && isHitB);
+        }
       }
 
-      const yPulse = 1.6;
+      const yPulse = Y_BEAM;
 
       if (hasEmitted) {
         if (!isSystemS) {
@@ -722,8 +828,10 @@
       if (eventRingA)   eventRingA.material.opacity   = 0;
       if (eventMarkerB) eventMarkerB.material.opacity = 0;
       if (eventRingB)   eventRingB.material.opacity   = 0;
+      if (labelEvP)     labelEvP.visible              = false;
+      if (labelEvQ)     labelEvQ.visible              = false;
 
-      const uPrime = state.probeU; // velocidad propia de la sonda en S'
+      const uPrime = state.probeU; // velocidad propia de la sonda en K'
       const v = β;
 
       // Velocidad resultante según Einstein: u = (u' + v) / (1 + u'v/c²)
@@ -731,11 +839,21 @@
       // Predicción clásica de Galileo: u_gal = u' + v
       const uGalileo = uPrime + v;
 
-      const yProbe = 1.6;
+      const yProbe = Y_BEAM;
 
       if (hasEmitted) {
+        // Pulso de luz de referencia a rapidez c (siempre en yProbe - 0.45)
+        const refLightDist = simTime * SPEED_C;
+        if (refLightMesh && refLightBeam) {
+          refLightMesh.visible = true;
+          refLightMesh.position.set(refLightDist, yProbe - 0.45, 0);
+          refLightBeam.visible = (refLightDist > 0.01);
+          refLightBeam.position.set(refLightDist / 2, yProbe - 0.45, 0);
+          refLightBeam.scale.set(Math.max(refLightDist, 0.001), 1, 1);
+        }
+
         if (!isSystemS) {
-          // En S' (Vagón): la sonda se aleja del centro hacia +X a velocidad u'·c
+          // En K' (Vagón): la sonda se aleja del centro hacia +X a velocidad u'·c
           const probeDistSp = simTime * uPrime * SPEED_C;
 
           probeMesh.visible = true;
@@ -747,7 +865,7 @@
 
           galileoGhostMesh.visible = false;
         } else {
-          // En S (Andén): la sonda avanza desde x = 0 a rapidez uLorentz·c
+          // En K (Andén): la sonda avanza desde x = 0 a rapidez uLorentz·c
           const probeDistS = simTime * uLorentz * SPEED_C;
 
           probeMesh.visible = true;
@@ -760,10 +878,12 @@
           // Marcador fantasma Galileo (u' + v > c)
           const galileoDist = simTime * uGalileo * SPEED_C;
           galileoGhostMesh.visible = (uGalileo > uLorentz + 0.01);
-          galileoGhostMesh.position.set(galileoDist, yProbe + 0.5, 0);
+          galileoGhostMesh.position.set(galileoDist, yProbe + 0.55, 0);
         }
       } else {
         probeMesh.visible = probeLaser.visible = galileoGhostMesh.visible = false;
+        if (refLightMesh) refLightMesh.visible = false;
+        if (refLightBeam) refLightBeam.visible = false;
       }
     }
   }
@@ -783,13 +903,17 @@
       hudCamLabel.style.borderColor = 'rgba(79, 158, 255, 0.4)';
       hudCamLabel.style.color = 'var(--color-accent)';
       hudHint.textContent = (state.expMode === 'flash')
-        ? '🖱 Arrastra para rotar 360° · El vagón pasa contraído a +βc · Los impactos NO son simultáneos (t_A < t_B)'
-        : '🖱 Arrastra para rotar 360° · Sonda verde (Einstein u < c) vs Fantasma rojo (Galileo u > c)';
+        ? '🖱 Arrastra para rotar 360° · El vagón pasa contraído a +βc · Los impactos NO son simultáneos (t_P < t_Q)'
+        : '🖱 Arrastra para rotar 360° · Cono verde (Einstein u < c) vs Luz (c) vs Cono rojo (Galileo u > c)';
+
+      // Ajuste de encuadre según β para mantener el recorrido completo visible incluso a 0.95c
+      const kCam = bondik(state.beta);
+      const span = Math.min(Math.max(kCam * 4.5, 6), 24);
       if (controls) {
         controls.enabled = true;
-        controls.target.set(6, 1.5, 0);
+        controls.target.set(span * 0.75, 1.6, 0);
       }
-      camera.position.set(12, 10, 22);
+      camera.position.set(span * 0.9 + 6, 8 + span * 0.35, 18 + span * 0.95);
     } else if (mode === 'sp') {
       hudCamIcon.textContent = '🚀';
       hudCamName.textContent = 'Sistema K\': Vagón en reposo co-móvil (Reloj propio de cabina: t\')';
@@ -800,9 +924,15 @@
         : '🖱 Arrastra para rotar 360° · Cabina en reposo · La sonda avanza a rapidez propia u\' respecto al pasajero';
       if (controls) {
         controls.enabled = true;
-        controls.target.set(0, 1.5, 0);
+        controls.target.set(0, 1.8, 0);
       }
-      camera.position.set(0, 3.2, 14);
+      camera.position.set(0, 3.6, 15);
+    }
+
+    if (hudLegend) {
+      hudLegend.innerHTML = (state.expMode === 'flash')
+        ? '<span><strong style="color:#fde047;">●</strong> Luz (c)</span><span><strong style="color:#34d399;">●</strong> Evento P (Det. A)</span><span><strong style="color:#fbbf24;">●</strong> Evento Q (Det. B)</span>'
+        : '<span><strong style="color:#34d399;">▶</strong> Einstein (u &lt; c)</span><span><strong style="color:#fde047;">●</strong> Referencia luz (c)</span><span><strong style="color:#f43f5e;">▷</strong> Galileo (u\'+v)</span>';
     }
 
     updatePhysics();
@@ -864,8 +994,8 @@
       const tImpactSA  = T_EMIT / k;
       const tImpactSB  = T_EMIT * k;
       const dtS        = tImpactSB - tImpactSA;
-      const xA_S       = -SPEED_C * tImpactSA;
-      const xB_S       = +SPEED_C * tImpactSB;
+      const xP_phys    = -L0_PHYS / k;  // en s-luz (c = 1 s-luz/s → |x| = t)
+      const xQ_phys    = +L0_PHYS * k;  // en s-luz
 
       if (state.timeReal === 0) {
         obsSpA.textContent = obsSpB.textContent = obsSpDt.textContent = '—';
@@ -889,8 +1019,8 @@
       const tPrimeActual = isSystemS ? (simTime / γ) : simTime;
       const isHitSp = tPrimeActual >= T_EMIT;
 
-      obsSpA.textContent  = isHitSp ? `${tImpactSpA.toFixed(2)} s (x' = -${L0.toFixed(1)} m)` : `en vuelo (t' = ${tPrimeActual.toFixed(2)}s)`;
-      obsSpB.textContent  = isHitSp ? `${tImpactSpB.toFixed(2)} s (x' = +${L0.toFixed(1)} m)` : `en vuelo (t' = ${tPrimeActual.toFixed(2)}s)`;
+      obsSpA.textContent  = isHitSp ? `${tImpactSpA.toFixed(2)} s (x' = -${L0_PHYS.toFixed(2)} s-luz)` : `en vuelo (t' = ${tPrimeActual.toFixed(2)} s)`;
+      obsSpB.textContent  = isHitSp ? `${tImpactSpB.toFixed(2)} s (x' = +${L0_PHYS.toFixed(2)} s-luz)` : `en vuelo (t' = ${tPrimeActual.toFixed(2)} s)`;
       obsSpDt.textContent = isHitSp ? `${dtSp.toFixed(2)} s (Simultáneos)` : '—';
 
       if (isHitSp) {
@@ -913,22 +1043,22 @@
       const isHitSA = tSActual >= tImpactSA;
       const isHitSB = tSActual >= tImpactSB;
 
-      obsSA.textContent  = isHitSA ? `${tImpactSA.toFixed(2)} s (x = ${xA_S.toFixed(1)} m)` : `en vuelo (t = ${tSActual.toFixed(2)}s)`;
-      obsSB.textContent  = isHitSB ? `${tImpactSB.toFixed(2)} s (x = +${xB_S.toFixed(1)} m)` : (isHitSA ? `persiguiendo detector (t = ${tSActual.toFixed(2)}s)` : `en vuelo (t = ${tSActual.toFixed(2)}s)`);
-      obsSDt.textContent = isHitSB ? `${dtS.toFixed(2)} s (Δt = γ·v·d₀/c²)` : (isHitSA ? `esperando impacto B...` : '—');
+      obsSA.textContent  = isHitSA ? `${tImpactSA.toFixed(2)} s (x = ${xP_phys.toFixed(2)} s-luz)` : `en vuelo (t = ${tSActual.toFixed(2)} s)`;
+      obsSB.textContent  = isHitSB ? `${tImpactSB.toFixed(2)} s (x = +${xQ_phys.toFixed(2)} s-luz)` : (isHitSA ? `persiguiendo Det. B (t = ${tSActual.toFixed(2)} s)` : `en vuelo (t = ${tSActual.toFixed(2)} s)`);
+      obsSDt.textContent = isHitSB ? `${dtS.toFixed(2)} s (Δt_PQ = γ·v·d₀/c²)` : (isHitSA ? `esperando evento Q...` : '—');
 
       if (isHitSB) {
-        obsSVerd.textContent = `⚡ NO SIMULTÁNEOS: A impactó a ${tImpactSA.toFixed(2)}s y B a ${tImpactSB.toFixed(2)}s (Desfase Δt = ${dtS.toFixed(2)}s)`;
+        obsSVerd.textContent = `⚡ NO SIMULTÁNEOS: P (Det. A) en ${tImpactSA.toFixed(2)} s y Q (Det. B) en ${tImpactSB.toFixed(2)} s (Δt = ${dtS.toFixed(2)} s)`;
         obsSVerd.style.background = 'rgba(251, 191, 36, 0.12)';
         obsSVerd.style.color      = '#fbbf24';
         badgeS.className = 'train-status-badge non-simultaneous';
         badgeS.textContent = '⚡ No simultáneo';
       } else if (isHitSA) {
-        obsSVerd.textContent = `⚡ 1.er Impacto en Det. A (t = ${tImpactSA.toFixed(2)}s) · La luz persigue al Det. B en retirada`;
+        obsSVerd.textContent = `⚡ 1.er Evento P en Det. A (t_P = ${tImpactSA.toFixed(2)} s) · La luz persigue al Det. B en retirada`;
         obsSVerd.style.background = 'rgba(79, 158, 255, 0.12)';
         obsSVerd.style.color      = 'var(--color-accent)';
         badgeS.className = 'train-status-badge waiting';
-        badgeS.textContent = 'Impacto A ocurrido';
+        badgeS.textContent = 'Evento P ocurrido';
       } else {
         obsSVerd.textContent = 'Observando el paso del vagón y la propagación de la luz a rapidez c...';
         obsSVerd.style.background = 'rgba(79, 158, 255, 0.08)';
@@ -937,46 +1067,9 @@
         badgeS.textContent = 'En vuelo...';
       }
 
-    // ── MODO 2: DISPARAR SONDA (Composición FUSIONADA) ─────
+    // ── MODO 2: DISPARAR SONDA (Composición) ──────────────
     } else if (state.expMode === 'probe') {
-      const uPrime = state.probeU;
-      const v = β;
-      const uLorentz = (uPrime + v) / (1 + uPrime * v);
-      const uGalileo = uPrime + v;
-      const denom = 1 + uPrime * v;
-
-      const elUprimeG = document.getElementById('vadd-uprime-g');
-      const elVG      = document.getElementById('vadd-v-g');
-      const elLNum    = document.getElementById('vadd-l-num');
-      const elLDenom  = document.getElementById('vadd-l-denom');
-
-      if (elUprimeG) elUprimeG.textContent = `${uPrime.toFixed(2)}c`;
-      if (elVG)      elVG.textContent      = `${v.toFixed(2)}c`;
-      if (elLNum)    elLNum.textContent    = `${uPrime.toFixed(2)} + ${v.toFixed(2)} = ${(uPrime + v).toFixed(3)}c`;
-      if (elLDenom)  elLDenom.textContent  = `1 + ${(uPrime * v).toFixed(4)} = ${denom.toFixed(4)}`;
-
-      if (vaddG) vaddG.textContent = uGalileo.toFixed(4) + ' c';
-      if (vaddL) vaddL.textContent = uLorentz.toFixed(4) + ' c';
-
-      // Gauges calibrados a escala completa 1.5c (marca de c al 66.7%)
-      if (vaddBarG) vaddBarG.style.width = Math.min((uGalileo / 1.5) * 100, 100) + '%';
-      if (vaddBarL) vaddBarL.style.width = Math.min((uLorentz / 1.5) * 100, 100) + '%';
-
-      if (vaddGWarn) {
-        if (uGalileo > 1.0) {
-          vaddGWarn.innerHTML = `⚠ <strong>¡Viola la causalidad!</strong> u = ${uGalileo.toFixed(4)}c &gt; c — ninguna señal física puede superar la velocidad de la luz.`;
-        } else {
-          vaddGWarn.innerHTML = `u = ${uGalileo.toFixed(4)}c — predicción lineal clásica sin límite relativista.`;
-        }
-      }
-
-      if (vaddLNote) {
-        if (Math.abs(uPrime - 1.0) < 0.001) {
-          vaddLNote.innerHTML = `✓ Para la luz (u'=c): el denominador cancela exactamente → <strong>u = 1.0000c</strong> invariable en todo sistema.`;
-        } else {
-          vaddLNote.innerHTML = `✓ El factor (1 + u'v/c² = ${denom.toFixed(4)}) comprime el resultado: <strong>u = ${uLorentz.toFixed(4)}c &lt; c</strong> siempre.`;
-        }
-      }
+      updateVelocityAddition();
     }
 
     updateTheoryCalculations();
@@ -1045,19 +1138,20 @@
     updateReadouts();
   });
 
-  if (presetsBetaEl) {
-    presetsBetaEl.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        presetsBetaEl.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active-preset'));
-        btn.classList.add('active-preset');
-        state.beta = parseFloat(btn.dataset.beta);
-        sliderEl.value = state.beta;
-        updateVelocityBar();
-        updateVelocityAddition();
-        updateReadouts();
+    if (presetsBetaEl) {
+      presetsBetaEl.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          presetsBetaEl.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active-preset'));
+          btn.classList.add('active-preset');
+          state.beta = parseFloat(btn.dataset.beta);
+          sliderEl.value = state.beta;
+          updateVelocityBar();
+          if (state.camMode === 's') setCameraMode('s');
+          updateVelocityAddition();
+          updateReadouts();
+        });
       });
-    });
-  }
+    }
 
   if (presetsUEl) {
     presetsUEl.querySelectorAll('.btn-preset-u').forEach(btn => {
@@ -1153,61 +1247,71 @@
     if (eventRingA)   eventRingA.material.opacity   = 0;
     if (eventMarkerB) eventMarkerB.material.opacity = 0;
     if (eventRingB)   eventRingB.material.opacity   = 0;
+    if (labelEvP)     labelEvP.visible              = false;
+    if (labelEvQ)     labelEvQ.visible              = false;
 
     updatePhysics();
     updateReadouts();
   });
 
   /* ══════════════════════════════════════════════════════════
-     CALCULADORA DE ADICIÓN DE VELOCIDADES
+     CALCULADORA DE ADICIÓN DE VELOCIDADES (ÚNICA FUENTE)
   ══════════════════════════════════════════════════════════ */
   function updateVelocityAddition() {
-    const uPrime = (state.expMode === 'probe') ? state.probeU : 1.0;
-    const v = state.beta;
-
+    const uPrime   = state.probeU;
+    const v        = state.beta;
     const uGalileo = uPrime + v;
-    const denom = 1 + uPrime * v;
+    const denom    = 1 + uPrime * v;
     const uLorentz = denom !== 0 ? (uPrime + v) / denom : 1.0;
+
+    const elUprimeG = document.getElementById('vadd-uprime-g');
+    const elVG      = document.getElementById('vadd-v-g');
+    const elLNum    = document.getElementById('vadd-l-num');
+    const elLDenom  = document.getElementById('vadd-l-denom');
+
+    if (elUprimeG) elUprimeG.textContent = `${uPrime.toFixed(2)}c`;
+    if (elVG)      elVG.textContent      = `${v.toFixed(2)}c`;
+    if (elLNum)    elLNum.textContent    = `${uPrime.toFixed(2)} + ${v.toFixed(2)} = ${uGalileo.toFixed(3)}c`;
+    if (elLDenom)  elLDenom.textContent  = `1 + ${(uPrime * v).toFixed(4)} = ${denom.toFixed(4)}`;
 
     if (vaddG) vaddG.textContent = uGalileo.toFixed(4) + ' c';
     if (vaddL) vaddL.textContent = uLorentz.toFixed(4) + ' c';
 
-    // Barra calibrada sobre escala de 1.5c (c está al 66.7%)
+    // Barra calibrada sobre escala de 1.5c (marca de c al 66.7%)
     if (vaddBarG) vaddBarG.style.width = Math.min((uGalileo / 1.5) * 100, 100) + '%';
     if (vaddBarL) vaddBarL.style.width = Math.min((uLorentz / 1.5) * 100, 100) + '%';
 
     if (vaddGWarn) {
       if (uGalileo > 1.0) {
-        vaddGWarn.innerHTML = `⚠ u = ${uPrime.toFixed(2)}c + ${v.toFixed(2)}c = <strong>${uGalileo.toFixed(2)}c &gt; c</strong> — ¡Supera la velocidad de la luz (falla física)!`;
+        vaddGWarn.innerHTML = `⚠ <strong>¡Viola la causalidad!</strong> u = ${uGalileo.toFixed(4)}c &gt; c — ninguna señal física puede superar la velocidad de la luz.`;
       } else {
-        vaddGWarn.innerHTML = `u = ${uPrime.toFixed(2)}c + ${v.toFixed(2)}c = <strong>${uGalileo.toFixed(4)}c</strong> (predicción lineal clásica).`;
+        vaddGWarn.innerHTML = `u = ${uGalileo.toFixed(4)}c — predicción lineal clásica sin límite relativista.`;
       }
     }
 
     if (vaddLNote) {
       if (Math.abs(uPrime - 1.0) < 0.001) {
-        vaddLNote.innerHTML = `✓ Para la luz (u'=c): u = (c + v)/(1 + v/c) = <strong>1.0000c</strong> siempre.`;
+        vaddLNote.innerHTML = `✓ Para la luz (u'=c): el denominador cancela exactamente → <strong>u = 1.0000c</strong> invariable en todo sistema.`;
       } else {
-        vaddLNote.innerHTML = `✓ u = (${uPrime.toFixed(2)} + ${v.toFixed(2)}) / (1 + ${(uPrime * v).toFixed(3)}) c = <strong>${uLorentz.toFixed(4)}c &lt; c</strong>.`;
+        vaddLNote.innerHTML = `✓ El factor (1 + u'v/c² = ${denom.toFixed(4)}) comprime el resultado: <strong>u = ${uLorentz.toFixed(4)}c &lt; c</strong> siempre.`;
       }
     }
   }
 
   /* ══════════════════════════════════════════════════════════
-     INICIALIZACIÓN
+     INICIALIZACIÓN ÚNICA (sin duplicar WebGL/renderLoop)
   ══════════════════════════════════════════════════════════ */
-  window.addEventListener('DOMContentLoaded', () => {
+  function bootstrap() {
     initThree();
     updateVelocityBar();
     updateVelocityAddition();
     updateReadouts();
-  });
+  }
 
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    initThree();
-    updateVelocityBar();
-    updateVelocityAddition();
-    updateReadouts();
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', bootstrap);
+  } else {
+    bootstrap();
   }
 
 })();

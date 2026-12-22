@@ -99,7 +99,7 @@
       v.innerHTML =
         `✓ Al reencontrarse: <strong>Viajero cumplió ${2 * m.n} años</strong> y ` +
         `<strong>Gema ${(tOut + tRet).toFixed(2)} años</strong> (= 2γn, con γ = ${m.g.toFixed(3)}). ` +
-        `Gema recibió señales «lentas» (K) durante el <strong>${pct.toFixed(1)}%</strong> de su espera: ` +
+        `Gema recibió señales «lentas» (k) durante el <strong>${pct.toFixed(1)}%</strong> de su espera: ` +
         `el <em>giro</em> del Viajero rompe la simetría.`;
     }
 
@@ -313,9 +313,9 @@
     ctx.textAlign = 'left';
     ctx.font = '11px Consolas, monospace';
     ctx.fillStyle = COL.out;
-    ctx.fillText(`● Ida: Gema recibe uno cada K = ${m.K.toFixed(2)} años`, rx0, H - 30);
+    ctx.fillText(`● Ida: Gema recibe uno cada k = ${m.K.toFixed(2)} años`, rx0, H - 30);
     ctx.fillStyle = COL.ret;
-    ctx.fillText(`● Vuelta: uno cada 1/K = ${(1 / m.K).toFixed(3)} años`, rx0, H - 12);
+    ctx.fillText(`● Vuelta: uno cada 1/k = ${(1 / m.K).toFixed(3)} años`, rx0, H - 12);
   }
 
   function draw() {

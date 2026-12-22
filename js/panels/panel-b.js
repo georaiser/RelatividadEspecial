@@ -180,8 +180,8 @@
     const { x: Ex, t: Et } = state.E;
     const { x: Exp, t: Etp } = Lorentz.transform(Ex, Et, β);
 
-    // Autoscale: the diagram should show the event and a comfortable margin
-    const raw = Math.max(Math.abs(Ex), Math.abs(Et), Math.abs(Exp), Math.abs(Etp), 2) * 1.4;
+    // Autoscale isotrópico (1:1 en X y ct → cono de luz exactamente a 45°)
+    const raw = Math.max(Math.abs(Ex), Math.abs(Et), 3) * 1.45;
     const RANGE = Math.ceil(raw) + 1;
 
     // Márgenes
@@ -189,122 +189,135 @@
     const PW = W - ML - MR;
     const PH = H - MT - MB;
 
-    // Origin at center-bottom shifted up to show negative t slightly
     const OX = ML + PW / 2;
-    const OY = MT + PH * 0.85;  // 85% down → more space for future (t>0)
+    const OY = MT + PH * 0.80;
 
-    // Coordinate → pixel
+    // Escala única isotrópica (mismos píxeles por unidad en x y en ct)
+    const scale = Math.min((PW / 2) / RANGE, (PH * 0.78) / RANGE);
+    const RANGE_X = Math.ceil((PW / 2) / scale) + 1;
+    const RANGE_T = Math.ceil((PH * 0.82) / scale) + 1;
+
+    // Coordinate → pixel (isotrópico → 45° exactos)
     const toPx = (x, t) => ({
-      px: OX + (x / RANGE) * (PW / 2),
-      py: OY - (t / RANGE) * (PH * 0.85),
+      px: OX + x * scale,
+      py: OY - t * scale,
     });
 
     ctx1.fillStyle = '#09111e';
     ctx1.fillRect(0, 0, W, H);
 
+    // Clip al área interior para evitar desbordes
+    ctx1.save();
+    ctx1.beginPath();
+    ctx1.rect(ML - 10, MT - 10, PW + 20, PH + 18);
+    ctx1.clip();
+
     // ── Grid lines ───────────────────────────────────────
     ctx1.save();
     ctx1.strokeStyle = 'rgba(255,255,255,0.04)';
     ctx1.lineWidth = 1;
-    for (let v = -RANGE; v <= RANGE; v++) {
-      const { px: lx, py: ly } = toPx(v, -RANGE);
-      const { px: rx, py: ry } = toPx(v,  RANGE);
+    const gridMax = Math.max(RANGE_X, RANGE_T);
+    const gStep = gridMax > 14 ? 2 : 1;
+    for (let v = -gridMax; v <= gridMax; v += gStep) {
+      const { px: lx, py: ly } = toPx(v, -gridMax);
+      const { px: rx, py: ry } = toPx(v,  gridMax);
       ctx1.beginPath(); ctx1.moveTo(lx, ly); ctx1.lineTo(rx, ry); ctx1.stroke();
-      const { px: tx, py: ty } = toPx(-RANGE, v);
-      const { px: bx, py: by } = toPx( RANGE, v);
+      const { px: tx, py: ty } = toPx(-gridMax, v);
+      const { px: bx, py: by } = toPx( gridMax, v);
       ctx1.beginPath(); ctx1.moveTo(tx, ty); ctx1.lineTo(bx, by); ctx1.stroke();
     }
     ctx1.restore();
 
-    // ── Light cone (45° lines: t = ±x) ──────────────────
+    // ── Light cone (45° exactos: t = ±x) ────────────────
     ctx1.save();
     ctx1.strokeStyle = 'rgba(253,224,71,0.35)';
     ctx1.lineWidth = 1.2; ctx1.setLineDash([5, 4]);
-    const { px: lc1x, py: lc1y } = toPx(-RANGE, -RANGE);
-    const { px: rc1x, py: rc1y } = toPx( RANGE,  RANGE);
+    const { px: lc1x, py: lc1y } = toPx(-gridMax, -gridMax);
+    const { px: rc1x, py: rc1y } = toPx( gridMax,  gridMax);
     ctx1.beginPath(); ctx1.moveTo(lc1x, lc1y); ctx1.lineTo(rc1x, rc1y); ctx1.stroke();
-    const { px: lc2x, py: lc2y } = toPx( RANGE, -RANGE);
-    const { px: rc2x, py: rc2y } = toPx(-RANGE,  RANGE);
+    const { px: lc2x, py: lc2y } = toPx( gridMax, -gridMax);
+    const { px: rc2x, py: rc2y } = toPx(-gridMax,  gridMax);
     ctx1.beginPath(); ctx1.moveTo(lc2x, lc2y); ctx1.lineTo(rc2x, rc2y); ctx1.stroke();
     ctx1.setLineDash([]);
     // Label
-    const { px: lbx, py: lby } = toPx(RANGE * 0.55, RANGE * 0.55);
-    ctx1.fillStyle = 'rgba(253,224,71,0.5)'; ctx1.font = '10px Consolas,monospace';
-    ctx1.textAlign = 'left'; ctx1.fillText('c', lbx + 4, lby - 4);
+    const { px: lbx, py: lby } = toPx(RANGE * 0.65, RANGE * 0.65);
+    ctx1.fillStyle = 'rgba(253,224,71,0.55)'; ctx1.font = '10px Consolas,monospace';
+    ctx1.textAlign = 'left'; ctx1.fillText('c (45°)', lbx + 5, lby - 4);
     ctx1.restore();
 
     // ── K' axes: x'-axis (t = β·x) and t'-axis (x = β·t) ─
     if (β > EPS) {
       ctx1.save();
-      ctx1.strokeStyle = 'rgba(167,139,250,0.4)';
-      ctx1.lineWidth = 1.2;
+      ctx1.strokeStyle = 'rgba(167,139,250,0.45)';
+      ctx1.lineWidth = 1.3;
 
-      // x'-axis: t = β·x  → from (-RANGE, -β*RANGE) to (RANGE, β*RANGE)
-      const { px: xa1, py: ya1 } = toPx(-RANGE, -β * RANGE);
-      const { px: xa2, py: ya2 } = toPx( RANGE,  β * RANGE);
+      // x'-axis: t = β·x
+      const { px: xa1, py: ya1 } = toPx(-gridMax, -β * gridMax);
+      const { px: xa2, py: ya2 } = toPx( gridMax,  β * gridMax);
       ctx1.beginPath(); ctx1.moveTo(xa1, ya1); ctx1.lineTo(xa2, ya2); ctx1.stroke();
 
-      // t'-axis: x = β·t → from (-β*RANGE, -RANGE) to (β*RANGE, RANGE)
-      const { px: ta1, py: tb1 } = toPx(-β * RANGE, -RANGE);
-      const { px: ta2, py: tb2 } = toPx( β * RANGE,  RANGE);
+      // t'-axis: x = β·t
+      const { px: ta1, py: tb1 } = toPx(-β * gridMax, -gridMax);
+      const { px: ta2, py: tb2 } = toPx( β * gridMax,  gridMax);
       ctx1.beginPath(); ctx1.moveTo(ta1, tb1); ctx1.lineTo(ta2, tb2); ctx1.stroke();
 
       ctx1.restore();
 
       // Axis labels
       ctx1.save();
-      ctx1.fillStyle = 'rgba(167,139,250,0.8)';
+      ctx1.fillStyle = 'rgba(167,139,250,0.85)';
       ctx1.font = 'bold 11px Segoe UI, sans-serif';
-      const { px: xl, py: yl } = toPx(RANGE * 0.75, β * RANGE * 0.75);
-      const { px: tl, py: tll } = toPx(β * RANGE * 0.6, RANGE * 0.55);
+      const { px: xl, py: yl } = toPx(RANGE * 0.85, β * RANGE * 0.85);
+      const { px: tl, py: tll } = toPx(β * RANGE * 0.78, RANGE * 0.78);
       ctx1.textAlign = 'center'; ctx1.fillText("x'", xl, yl + 14);
-      ctx1.textAlign = 'right';  ctx1.fillText("t'", tl - 6, tll);
+      ctx1.textAlign = 'right';  ctx1.fillText("ct'", tl - 6, tll);
       ctx1.restore();
     }
 
     // ── K axes (main: solid) ─────────────────────────────
     ctx1.save();
-    ctx1.strokeStyle = 'rgba(79,158,255,0.7)';
+    ctx1.strokeStyle = 'rgba(79,158,255,0.75)';
     ctx1.lineWidth = 1.5;
-    // x-axis
-    const { px: ax1, py: ay1 } = toPx(-RANGE, 0);
-    const { px: ax2, py: ay2 } = toPx( RANGE, 0);
+    const { px: ax1, py: ay1 } = toPx(-gridMax, 0);
+    const { px: ax2, py: ay2 } = toPx( gridMax, 0);
     ctx1.beginPath(); ctx1.moveTo(ax1, ay1); ctx1.lineTo(ax2, ay2); ctx1.stroke();
-    // t-axis
-    const { px: tx1, py: ty1 } = toPx(0, -RANGE * 0.3);
-    const { px: tx2, py: ty2 } = toPx(0,  RANGE);
+    const { px: tx1, py: ty1 } = toPx(0, -gridMax);
+    const { px: tx2, py: ty2 } = toPx(0,  gridMax);
     ctx1.beginPath(); ctx1.moveTo(tx1, ty1); ctx1.lineTo(tx2, ty2); ctx1.stroke();
     ctx1.restore();
 
     // Axis tick marks & labels
     ctx1.save();
-    ctx1.fillStyle = 'rgba(79,158,255,0.5)';
+    ctx1.fillStyle = 'rgba(79,158,255,0.55)';
     ctx1.font = '9px Consolas, monospace';
-    for (let v = -RANGE + 1; v < RANGE; v++) {
+    for (let v = -RANGE_X + 1; v < RANGE_X; v += gStep) {
       if (v === 0) continue;
       const { px: xTick } = toPx(v, 0);
-      const { py: yTick } = toPx(0, v);
-      // x-axis tick
-      ctx1.fillRect(xTick - 0.5, OY - 3, 1, 6);
-      if (v % 2 === 0) {
-        ctx1.textAlign = 'center';
-        ctx1.fillText(v, xTick, OY + 14);
+      if (xTick > ML && xTick < W - MR) {
+        ctx1.fillRect(xTick - 0.5, OY - 3, 1, 6);
+        if (v % (gStep * 2) === 0) {
+          ctx1.textAlign = 'center';
+          ctx1.fillText(v, xTick, OY + 14);
+        }
       }
-      // t-axis tick (only positive)
-      if (v > 0) {
+    }
+    for (let v = -RANGE_T + 1; v < RANGE_T; v += gStep) {
+      if (v === 0) continue;
+      const { py: yTick } = toPx(0, v);
+      if (yTick > MT && yTick < H - MB) {
         ctx1.fillRect(OX - 3, yTick - 0.5, 6, 1);
         ctx1.textAlign = 'right';
-        ctx1.fillText(v, OX - 6, yTick + 4);
+        ctx1.fillText(v, OX - 6, yTick + 3);
       }
     }
     ctx1.restore();
 
     // Axis arrows & labels
     ctx1.save();
-    ctx1.fillStyle = 'rgba(79,158,255,0.8)';
+    ctx1.fillStyle = 'rgba(79,158,255,0.85)';
     ctx1.font = 'bold 12px Segoe UI, sans-serif';
-    ctx1.textAlign = 'left'; ctx1.fillText('x', ax2 - 10, ay2 + 16);
-    ctx1.textAlign = 'right'; ctx1.fillText('t (=ct)', tx2 + 30, ty2);
+    ctx1.textAlign = 'right'; ctx1.fillText('x', W - MR - 4, OY + 16);
+    ctx1.textAlign = 'left';  ctx1.fillText('ct', OX + 8, MT + 10);
     ctx1.restore();
 
     // ── Proyecciones de E hacia los ejes de K (Azul) ─────────
@@ -387,13 +400,14 @@
       ctx1.fillStyle = '#a78bfa';
       ctx1.fillText(`K': (${fmt(Exp, 2)}, ${fmt(Etp, 2)})`, epx + 14, epy + 17);
     }
-    ctx1.restore();
+    ctx1.restore(); // Fin de etiqueta flotante
+    ctx1.restore(); // Fin de clip del área interior
 
     // Pie de gráfica
     ctx1.save();
-    ctx1.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx1.fillStyle = 'rgba(255,255,255,0.35)';
     ctx1.font = '10px Segoe UI, sans-serif'; ctx1.textAlign = 'center';
-    ctx1.fillText(`Diagrama de Minkowski · Un solo evento E proyectado en K (azul) y K' (violeta) · β = ${β.toFixed(3)}`, W / 2, H - 8);
+    ctx1.fillText(`Diagrama de Minkowski (escala 1:1, luz a 45°) · Evento E en K (azul) y K' (violeta) · β = ${β.toFixed(3)}`, W / 2, H - 8);
     ctx1.restore();
   }
 
@@ -428,14 +442,29 @@
     });
   });
 
+  // Sincronización de presets activos entre B.2 y B.3
+  function syncSimPresetsActive(ax, at, bx, bt) {
+    ['presets-b2', 'presets-b3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.querySelectorAll('.preset-btn').forEach(b => {
+        const match =
+          Math.abs(parseFloat(b.dataset.ax) - ax) < EPS &&
+          Math.abs(parseFloat(b.dataset.at) - at) < EPS &&
+          Math.abs(parseFloat(b.dataset.bx) - bx) < EPS &&
+          Math.abs(parseFloat(b.dataset.bt) - bt) < EPS;
+        b.classList.toggle('active-preset', match);
+      });
+    });
+  }
+
   // Presets B.2
   document.getElementById('presets-b2').querySelectorAll('.preset-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.getElementById('presets-b2').querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active-preset'));
-      btn.classList.add('active-preset');
       simAx.value = btn.dataset.ax; simAt.value = btn.dataset.at;
       simBx.value = btn.dataset.bx; simBt.value = btn.dataset.bt;
       readSimEvents();
+      syncSimPresetsActive(state.A.x, state.A.t, state.B.x, state.B.t);
       updateSimul(); updateInterval();
       drawSimulCanvas(); drawIntervalCanvas();
     });
@@ -446,12 +475,10 @@
   if (presetsB3El) {
     presetsB3El.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        presetsB3El.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active-preset'));
-        btn.classList.add('active-preset');
-        // Sincronizar inputs de B.2 también
         simAx.value = btn.dataset.ax; simAt.value = btn.dataset.at;
         simBx.value = btn.dataset.bx; simBt.value = btn.dataset.bt;
         readSimEvents();
+        syncSimPresetsActive(state.A.x, state.A.t, state.B.x, state.B.t);
         updateSimul(); updateInterval();
         drawSimulCanvas(); drawIntervalCanvas();
       });
@@ -489,7 +516,7 @@
       simVSp.className   = 'sim-verdict simultaneous';
     } else {
       const reversed = (Math.sign(Δt) !== Math.sign(Δtp)) && (Math.abs(Δt) > EPS);
-      simVSp.textContent = Δtp > 0 ? "A' ocurre antes en K'" : "B' ocurre antes en K'";
+      simVSp.textContent = Δtp > 0 ? "A ocurre antes en K'" : "B ocurre antes en K'";
       simVSp.className   = 'sim-verdict ' + (reversed ? 'reversed' : 'not-simultaneous');
     }
 
@@ -540,64 +567,102 @@
     const Ap = Lorentz.transform(A.x, A.t, β);
     const Bp = Lorentz.transform(B.x, B.t, β);
 
-    // Autoscale
-    const allX = [A.x, B.x];
-    const allT = [A.t, B.t, Ap.t, Bp.t];
+    // Autoscale isotrópico (1:1 → cono de luz exactamente a 45°)
+    const allX = [A.x, B.x, 0];
+    const allT = [A.t, B.t, 0];
     const xc = (Math.max(...allX) + Math.min(...allX)) / 2;
     const tc = (Math.max(...allT) + Math.min(...allT)) / 2;
-    const rx = Math.max(Math.max(...allX) - Math.min(...allX), 2) * 1.8;
-    const rt = Math.max(Math.max(...allT) - Math.min(...allT), 2) * 2.0;
-    const RANGE = Math.max(rx, rt, 6);
+    const spanX = Math.max(Math.max(...allX) - Math.min(...allX), 4) * 1.45;
+    const spanT = Math.max(Math.max(...allT) - Math.min(...allT), 4) * 1.45;
 
-    const ML = 55, MR = 30, MT = 30, MB = 45;
+    const ML = 55, MR = 30, MT = 28, MB = 42;
     const PW = W - ML - MR;
     const PH = H - MT - MB;
 
-    // Origin: centered on the events
     const OX = ML + PW / 2;
     const OY = MT + PH / 2;
 
+    // Escala isotrópica única (px por unidad igual en X y ct)
+    const scale = Math.min(PW / spanX, PH / spanT);
+    const halfX = (PW / 2) / scale;
+    const halfT = (PH / 2) / scale;
+    const RANGE = Math.max(halfX, halfT) + 2;
+
     const toPx = (x, t) => ({
-      px: OX + ((x - xc) / RANGE) * PW,
-      py: OY - ((t - tc) / RANGE) * PH,
+      px: OX + (x - xc) * scale,
+      py: OY - (t - tc) * scale,
     });
 
     ctx2.fillStyle = '#09111e';
     ctx2.fillRect(0, 0, W, H);
 
-    // Grid
+    ctx2.save();
+    ctx2.beginPath();
+    ctx2.rect(ML - 10, MT - 10, PW + 20, PH + 16);
+    ctx2.clip();
+
+    // Grid alineada a enteros reales de K
     ctx2.save();
     ctx2.strokeStyle = 'rgba(255,255,255,0.04)';
     ctx2.lineWidth = 1;
-    const gStep = Math.ceil(RANGE / 5);
-    for (let v = -20; v <= 20; v += gStep) {
-      const { px: gx1, py: gy1 } = toPx(xc + v, tc - RANGE);
-      const { px: gx2, py: gy2 } = toPx(xc + v, tc + RANGE);
-      ctx2.beginPath(); ctx2.moveTo(gx1, gy1); ctx2.lineTo(gx2, gy2); ctx2.stroke();
-      const { px: hx1, py: hy1 } = toPx(xc - RANGE, tc + v);
-      const { px: hx2, py: hy2 } = toPx(xc + RANGE, tc + v);
-      ctx2.beginPath(); ctx2.moveTo(hx1, hy1); ctx2.lineTo(hx2, hy2); ctx2.stroke();
+    const gStep = RANGE > 12 ? 2 : 1;
+    const xStart = Math.floor((xc - halfX) / gStep) * gStep;
+    const xEnd   = Math.ceil((xc + halfX) / gStep) * gStep;
+    const tStart = Math.floor((tc - halfT) / gStep) * gStep;
+    const tEnd   = Math.ceil((tc + halfT) / gStep) * gStep;
+    for (let v = xStart; v <= xEnd; v += gStep) {
+      const { px } = toPx(v, tc);
+      ctx2.beginPath(); ctx2.moveTo(px, MT); ctx2.lineTo(px, MT + PH); ctx2.stroke();
+    }
+    for (let v = tStart; v <= tEnd; v += gStep) {
+      const { py } = toPx(xc, v);
+      ctx2.beginPath(); ctx2.moveTo(ML, py); ctx2.lineTo(ML + PW, py); ctx2.stroke();
     }
     ctx2.restore();
 
-    // Light cone
+    // Cono de luz desde el origen (0, 0) a 45° exactos
     ctx2.save();
-    ctx2.strokeStyle = 'rgba(253,224,71,0.25)';
-    ctx2.lineWidth = 1; ctx2.setLineDash([4, 4]);
-    const cx1 = toPx(xc - RANGE, tc - RANGE); const cx2 = toPx(xc + RANGE, tc + RANGE);
+    ctx2.strokeStyle = 'rgba(253,224,71,0.28)';
+    ctx2.lineWidth = 1.1; ctx2.setLineDash([4, 4]);
+    const dMax = RANGE * 2;
+    const cx1 = toPx(-dMax, -dMax); const cx2 = toPx(dMax, dMax);
     ctx2.beginPath(); ctx2.moveTo(cx1.px, cx1.py); ctx2.lineTo(cx2.px, cx2.py); ctx2.stroke();
-    const cx3 = toPx(xc + RANGE, tc - RANGE); const cx4 = toPx(xc - RANGE, tc + RANGE);
+    const cx3 = toPx(dMax, -dMax); const cx4 = toPx(-dMax, dMax);
     ctx2.beginPath(); ctx2.moveTo(cx3.px, cx3.py); ctx2.lineTo(cx4.px, cx4.py); ctx2.stroke();
     ctx2.setLineDash([]);
     ctx2.restore();
 
-    // K axes
+    // Ejes reales de K (pasando por x=0 y t=0) con ticks y rótulos
     ctx2.save();
-    ctx2.strokeStyle = 'rgba(79,158,255,0.4)'; ctx2.lineWidth = 1;
-    const { px: kxa, py: kya } = toPx(xc - RANGE, tc); const { px: kxb, py: kyb } = toPx(xc + RANGE, tc);
-    ctx2.beginPath(); ctx2.moveTo(kxa, kya); ctx2.lineTo(kxb, kyb); ctx2.stroke();
-    const { px: kta, py: ktaa } = toPx(xc, tc - RANGE); const { px: ktb, py: ktbb } = toPx(xc, tc + RANGE);
-    ctx2.beginPath(); ctx2.moveTo(kta, ktaa); ctx2.lineTo(ktb, ktbb); ctx2.stroke();
+    const orig = toPx(0, 0);
+    ctx2.strokeStyle = 'rgba(79,158,255,0.5)'; ctx2.lineWidth = 1.2;
+    ctx2.beginPath(); ctx2.moveTo(ML, orig.py); ctx2.lineTo(ML + PW, orig.py); ctx2.stroke();
+    ctx2.beginPath(); ctx2.moveTo(orig.px, MT); ctx2.lineTo(orig.px, MT + PH); ctx2.stroke();
+
+    ctx2.fillStyle = 'rgba(79,158,255,0.6)'; ctx2.font = '9px Consolas, monospace';
+    for (let v = xStart; v <= xEnd; v += gStep) {
+      if (v === 0) continue;
+      const { px } = toPx(v, 0);
+      if (px > ML + 8 && px < ML + PW - 8) {
+        ctx2.fillRect(px - 0.5, orig.py - 3, 1, 6);
+        if (v % (gStep * 2) === 0) {
+          ctx2.textAlign = 'center';
+          ctx2.fillText(v, px, Math.min(orig.py + 13, MT + PH - 2));
+        }
+      }
+    }
+    for (let v = tStart; v <= tEnd; v += gStep) {
+      if (v === 0) continue;
+      const { py } = toPx(0, v);
+      if (py > MT + 8 && py < MT + PH - 8) {
+        ctx2.fillRect(orig.px - 3, py - 0.5, 6, 1);
+        ctx2.textAlign = 'right';
+        ctx2.fillText(v, Math.max(orig.px - 6, ML + 18), py + 3);
+      }
+    }
+    ctx2.fillStyle = 'rgba(79,158,255,0.85)'; ctx2.font = 'bold 11px Segoe UI, sans-serif';
+    ctx2.textAlign = 'right'; ctx2.fillText('x', ML + PW - 4, Math.min(orig.py + 14, MT + PH - 2));
+    ctx2.textAlign = 'left';  ctx2.fillText('ct', Math.min(orig.px + 6, ML + PW - 18), MT + 12);
     ctx2.restore();
 
     // ── Simultaneity lines for K through events A and B ──
@@ -658,12 +723,14 @@
     drawEventDot(A.x, A.t, '#34d399', 'A');
     drawEventDot(B.x, B.t, '#fbbf24', 'B');
 
+    ctx2.restore(); // Fin de clip
+
     // ── Legend ───────────────────────────────────────────
     ctx2.save();
     ctx2.font = '10px Segoe UI, sans-serif';
-    ctx2.fillStyle = 'rgba(255,255,255,0.25)'; ctx2.textAlign = 'center';
+    ctx2.fillStyle = 'rgba(255,255,255,0.35)'; ctx2.textAlign = 'center';
     ctx2.fillText(
-      `K (reposo) · K' en movimiento β = ${β.toFixed(2)} · γ = ${Lorentz.gamma(β).toFixed(3)}`,
+      `Escala 1:1 (luz a 45°) · K (continuas) vs K' (discontinuas, pendiente β = ${β.toFixed(2)}) · γ = ${Lorentz.gamma(β).toFixed(3)}`,
       W / 2, H - 8
     );
     ctx2.restore();
@@ -678,6 +745,7 @@
   const intTypeSp    = document.getElementById('int-type-sp');
   const intInvariant = document.getElementById('int-invariant');
   const intInvLabel  = document.getElementById('int-invariant-label');
+  const intEventsSum = document.getElementById('int-events-summary');
 
   function updateInterval() {
     const { A, B, beta: β } = state;
@@ -688,6 +756,11 @@
     const Δt  = B.t  - A.t;
     const Δxp = Bp.x - Ap.x;
     const Δtp = Bp.t - Ap.t;
+
+    if (intEventsSum) {
+      intEventsSum.textContent =
+        `Eventos activos (desde B.2): A = (${fmt(A.x, 2)}, ${fmt(A.t, 2)}) · B = (${fmt(B.x, 2)}, ${fmt(B.t, 2)}) · Δx = ${fmt(Δx, 2)} · Δt = ${fmt(Δt, 2)}`;
+    }
 
     const ds2  = Lorentz.spacetimeInterval(Δx, Δt);
     const ds2p = Lorentz.spacetimeInterval(Δxp, Δtp);
@@ -733,9 +806,9 @@
     ctx3.fillStyle = '#09111e';
     ctx3.fillRect(0, 0, W, H);
 
-    // Muestreo de curvas de 0 a 0.94c
-    const N = 160;
-    const maxB = 0.93;
+    // Muestreo de curvas hasta el rango completo del slider (0 a 0.99c)
+    const N = 200;
+    const maxB = 0.99;
     const betas = Array.from({ length: N }, (_, i) => (i / (N - 1)) * maxB);
 
     const dataDX2 = [];
@@ -754,10 +827,22 @@
       dataDS2.push(ds2);
     });
 
-    // Rango dinámico en Y
-    const allVals = [...dataDX2, ...dataDT2, ...dataDS2, 0, ds2_S];
-    let yMin = Math.min(...allVals);
-    let yMax = Math.max(...allVals);
+    // Rango dinámico en Y (calibrado hasta β=0.90 o β actual si es mayor, evitando aplastar Δs²)
+    const curBeta = Math.min(state.beta, maxB);
+    const curG = 1 / Math.sqrt(Math.max(1e-6, 1 - curBeta * curBeta));
+    const curDXp = curG * (Δx - curBeta * Δt);
+    const curDTp = curG * (Δt - curBeta * Δx);
+    const curDX2 = curDXp * curDXp;
+    const curDT2 = curDTp * curDTp;
+    const curDS2 = curDT2 - curDX2;
+
+    const refMaxB = Math.max(0.88, curBeta);
+    const refVals = [0, ds2_S, curDX2, curDT2];
+    betas.forEach((b, i) => {
+      if (b <= refMaxB) refVals.push(dataDX2[i], dataDT2[i], dataDS2[i]);
+    });
+    let yMin = Math.min(...refVals);
+    let yMax = Math.max(...refVals);
     const span = Math.max(Math.abs(yMax - yMin), 2);
     yMin -= span * 0.12;
     yMax += span * 0.15;
@@ -795,8 +880,13 @@
       ctx3.restore();
     }
 
-    // ── Curva 1: Separación Espacial Δx'²(β) (Azul celeste) ─
+    // ── Curvas recortadas al área de trazado ─────────────
     ctx3.save();
+    ctx3.beginPath();
+    ctx3.rect(ML, MT, PW, PH);
+    ctx3.clip();
+
+    // Curva 1: Separación Espacial Δx'²(β) (Azul celeste)
     ctx3.strokeStyle = '#38bdf8'; ctx3.lineWidth = 2.2;
     ctx3.beginPath();
     betas.forEach((b, i) => {
@@ -804,10 +894,8 @@
       if (i === 0) ctx3.moveTo(px, py); else ctx3.lineTo(px, py);
     });
     ctx3.stroke();
-    ctx3.restore();
 
-    // ── Curva 2: Separación Temporal c²Δt'²(β) (Violeta) ───
-    ctx3.save();
+    // Curva 2: Separación Temporal c²Δt'²(β) (Violeta)
     ctx3.strokeStyle = '#c084fc'; ctx3.lineWidth = 2.2;
     ctx3.beginPath();
     betas.forEach((b, i) => {
@@ -815,10 +903,8 @@
       if (i === 0) ctx3.moveTo(px, py); else ctx3.lineTo(px, py);
     });
     ctx3.stroke();
-    ctx3.restore();
 
-    // ── Curva 3: Invariante Δs'² = c²Δt'² − Δx'² (Verde Esmeralda) ─
-    ctx3.save();
+    // Curva 3: Invariante Δs'² = c²Δt'² − Δx'² (Verde Esmeralda)
     ctx3.strokeStyle = '#34d399'; ctx3.lineWidth = 3.5;
     ctx3.shadowColor = 'rgba(52, 211, 153, 0.5)'; ctx3.shadowBlur = 8;
     ctx3.beginPath();
@@ -827,17 +913,10 @@
       if (i === 0) ctx3.moveTo(px, py); else ctx3.lineTo(px, py);
     });
     ctx3.stroke();
+    ctx3.shadowBlur = 0;
     ctx3.restore();
 
     // ── Indicador vertical en β actual ───────────────────
-    const curBeta = Math.min(state.beta, maxB);
-    const curG = 1 / Math.sqrt(Math.max(1e-6, 1 - curBeta * curBeta));
-    const curDXp = curG * (Δx - curBeta * Δt);
-    const curDTp = curG * (Δt - curBeta * Δx);
-    const curDX2 = curDXp * curDXp;
-    const curDT2 = curDTp * curDTp;
-    const curDS2 = curDT2 - curDX2;
-
     const curXpx = toXpx(curBeta);
     const pyDX2  = toYpx(curDX2);
     const pyDT2  = toYpx(curDT2);
@@ -875,36 +954,38 @@
     ctx3.stroke();
 
     // Ticks eje X (β)
-    [0.0, 0.2, 0.4, 0.6, 0.8, 0.9].forEach(b => {
+    [0.0, 0.2, 0.4, 0.6, 0.8, 0.99].forEach(b => {
       const bx = toXpx(b);
       ctx3.beginPath(); ctx3.moveTo(bx, MT + PH); ctx3.lineTo(bx, MT + PH + 4); ctx3.stroke();
       ctx3.fillStyle = 'rgba(255,255,255,0.4)'; ctx3.font = '9px Consolas, monospace';
-      ctx3.textAlign = 'center'; ctx3.fillText(b.toFixed(1), bx, MT + PH + 16);
+      ctx3.textAlign = 'center'; ctx3.fillText(b === 0.99 ? '0.99' : b.toFixed(1), bx, MT + PH + 16);
     });
 
     ctx3.fillStyle = 'rgba(255,255,255,0.6)'; ctx3.font = 'bold 10px Segoe UI, sans-serif';
     ctx3.textAlign = 'center'; ctx3.fillText('Velocidad relativa β = v/c →', ML + PW / 2, MT + PH + 32);
 
-    // Marcador de β actual en el eje X
+    // Marcador de β actual encima del eje X (sin chocar con los ticks)
+    const badgeX = Math.max(ML + 34, Math.min(ML + PW - 34, curXpx));
+    ctx3.fillStyle = 'rgba(9, 17, 30, 0.88)';
+    ctx3.fillRect(badgeX - 30, MT + PH - 18, 60, 15);
     ctx3.fillStyle = '#34d399'; ctx3.font = 'bold 10px Consolas, monospace';
-    ctx3.textAlign = 'center'; ctx3.fillText(`β = ${curBeta.toFixed(2)}`, curXpx, MT + PH + 16);
+    ctx3.textAlign = 'center'; ctx3.fillText(`β=${curBeta.toFixed(2)}`, badgeX, MT + PH - 7);
     ctx3.restore();
 
-    // ── Leyenda Interactiva Superior ──────────────────────
+    // ── Leyenda Interactiva Superior (adaptable al ancho) ──
     ctx3.save();
     ctx3.font = 'bold 10px Segoe UI, sans-serif';
-
-    // 1. Δx'²
+    ctx3.textAlign = 'left';
     ctx3.fillStyle = '#38bdf8';
-    ctx3.fillText(`━ Δx'²(β) = ${fmt(curDX2, 2)}`, ML + 10, MT - 12);
+    ctx3.fillText(`━ Δx'² = ${fmt(curDX2, 2)}`, ML + 6, MT - 12);
 
-    // 2. c²Δt'²
+    ctx3.textAlign = 'center';
     ctx3.fillStyle = '#c084fc';
-    ctx3.fillText(`━ c²Δt'²(β) = ${fmt(curDT2, 2)}`, ML + 170, MT - 12);
+    ctx3.fillText(`━ c²Δt'² = ${fmt(curDT2, 2)}`, ML + PW * 0.42, MT - 12);
 
-    // 3. Δs'²
+    ctx3.textAlign = 'right';
     ctx3.fillStyle = '#34d399';
-    ctx3.fillText(`━ Δs'² = c²Δt'² − Δx'² = ${fmt(curDS2, 2)} (INVARIANTE ✓)`, ML + 350, MT - 12);
+    ctx3.fillText(`━ Δs'² = ${fmt(curDS2, 2)} (INVARIANTE ✓)`, ML + PW - 4, MT - 12);
     ctx3.restore();
   }
 

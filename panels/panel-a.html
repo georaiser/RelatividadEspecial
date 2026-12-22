@@ -100,6 +100,14 @@
       <div class="hud-3d-hint" id="hud-hint">
         🖱 Arrastra para rotar 360° · ⚙ Rueda para zoom · El vagón pasa a +βc y los impactos NO son simultáneos
       </div>
+      <div class="hud-3d-clock" id="hud-clock">
+        ⏱ Reloj K: t = 0.00 s
+      </div>
+      <div class="hud-3d-legend" id="hud-legend">
+        <span><strong style="color:#fde047;">●</strong> Luz (c)</span>
+        <span><strong style="color:#34d399;">●</strong> Evento P (Det. A)</span>
+        <span><strong style="color:#fbbf24;">●</strong> Evento Q (Det. B)</span>
+      </div>
     </div>
 
     <!-- Controles de la animación -->
@@ -206,16 +214,16 @@
           <!-- Cálculo numérico -->
           <div class="vc-calc-box danger-calc">
             <div class="vc-calc-row">
-              <span class="vc-calc-lbl">Impacto detector trasero A</span>
+              <span class="vc-calc-lbl">Evento P — Det. trasero A (t<sub>P</sub>)</span>
               <span class="vc-calc-val" id="calc-g-ta">1.00 s</span>
             </div>
             <div class="vc-calc-row">
-              <span class="vc-calc-lbl">Impacto detector delantero B</span>
+              <span class="vc-calc-lbl">Evento Q — Det. delantero B (t<sub>Q</sub>)</span>
               <span class="vc-calc-val" id="calc-g-tb">1.00 s</span>
             </div>
             <div class="vc-calc-sep"></div>
             <div class="vc-calc-row vc-calc-total">
-              <span class="vc-calc-lbl">Desfase temporal Δt</span>
+              <span class="vc-calc-lbl">Desfase temporal Δt<sub>PQ</sub></span>
               <span class="vc-calc-big danger-text" id="calc-g-dt" style="font-size:1rem;">0.00 s</span>
             </div>
           </div>
@@ -241,18 +249,18 @@
           <div class="vc-formula-box success-box">
             <div style="display:flex;flex-direction:column;gap:6px;align-items:center;">
               <div class="vc-frac-eq" style="font-size:0.90rem;">
-                t<sub>A</sub>&nbsp;=&nbsp;
+                t<sub>P</sub>&nbsp;=&nbsp;
                 <span class="vc-frac">
                   <span class="vc-frac-num">L₀ / c</span>
                   <span class="vc-frac-denom">k</span>
                 </span>
                 &ensp;,&ensp;
-                t<sub>B</sub>&nbsp;=&nbsp; (L₀ / c) · k
+                t<sub>Q</sub>&nbsp;=&nbsp; (L₀ / c) · k
                 &ensp;⟹&nbsp;
-                Δt = t<sub>B</sub> − t<sub>A</sub> = γ · <span class="vc-frac"><span class="vc-frac-num">v · d₀</span><span class="vc-frac-denom">c²</span></span>
+                Δt<sub>PQ</sub> = t<sub>Q</sub> − t<sub>P</sub> = γ · <span class="vc-frac"><span class="vc-frac-num">v · d₀</span><span class="vc-frac-denom">c²</span></span>
               </div>
               <div style="font-size:0.78rem;color:var(--color-muted);font-style:italic;">
-                d₀ = 2L₀ (longitud propia del vagón) &nbsp;·&nbsp; k = √((1+β)/(1−β)) &nbsp;(Factor Doppler Bondi)
+                d₀ = 2L₀ = 2.0 s-luz (longitud propia del vagón) &nbsp;·&nbsp; k = √((1+β)/(1−β)) &nbsp;(Factor Doppler Bondi)
               </div>
             </div>
           </div>
@@ -260,16 +268,16 @@
           <!-- Cálculo numérico -->
           <div class="vc-calc-box success-calc">
             <div class="vc-calc-row">
-              <span class="vc-calc-lbl">Impacto detector trasero A (t<sub>A</sub>)</span>
+              <span class="vc-calc-lbl">Evento P — Det. trasero A (t<sub>P</sub>)</span>
               <span class="vc-calc-val" style="color:var(--color-accent);" id="calc-l-ta">0.50 s</span>
             </div>
             <div class="vc-calc-row">
-              <span class="vc-calc-lbl">Impacto detector delantero B (t<sub>B</sub>)</span>
+              <span class="vc-calc-lbl">Evento Q — Det. delantero B (t<sub>Q</sub>)</span>
               <span class="vc-calc-val" style="color:var(--color-accent-2);" id="calc-l-tb">2.00 s</span>
             </div>
             <div class="vc-calc-sep"></div>
             <div class="vc-calc-row vc-calc-total">
-              <span class="vc-calc-lbl">Desfase temporal Δt</span>
+              <span class="vc-calc-lbl">Desfase temporal Δt<sub>PQ</sub></span>
               <span class="vc-calc-big success-text" id="calc-l-dt" style="font-size:1rem;">1.50 s</span>
             </div>
           </div>
@@ -315,14 +323,14 @@
               <td style="padding:8px;font-family:var(--font-sans);">Impacto en pared trasera (Det. A)</td>
               <td style="padding:8px;color:var(--color-accent-2);">(d₀/2, −d₀/2)</td>
               <td style="padding:8px;color:var(--color-accent);">(γ·<span style="font-size:0.75rem;">d₀/2</span>·(1−β), −γ·<span style="font-size:0.75rem;">d₀/2</span>·(1−β))</td>
-              <td style="padding:8px;color:var(--color-success);">t<sub>A</sub> = (L₀/c) / k</td>
+              <td style="padding:8px;color:var(--color-success);">t<sub>P</sub> = (L₀/c) / k</td>
             </tr>
             <tr>
               <td style="padding:8px;font-weight:700;color:var(--color-accent-2);">Q</td>
               <td style="padding:8px;font-family:var(--font-sans);">Impacto en pared delantera (Det. B)</td>
               <td style="padding:8px;color:var(--color-accent-2);">(d₀/2, +d₀/2)</td>
               <td style="padding:8px;color:var(--color-accent);">(γ·<span style="font-size:0.75rem;">d₀/2</span>·(1+β), +γ·<span style="font-size:0.75rem;">d₀/2</span>·(1+β))</td>
-              <td style="padding:8px;color:var(--color-success);">t<sub>B</sub> = (L₀/c) · k</td>
+              <td style="padding:8px;color:var(--color-success);">t<sub>Q</sub> = (L₀/c) · k</td>
             </tr>
           </tbody>
         </table>
@@ -347,7 +355,7 @@
         <div>
           <strong style="color:var(--color-success);">2. Visión Óptica Retiniana (Efecto Terrell-Penrose, 1959):</strong>
           <p style="margin:4px 0 0 0;color:var(--color-text-dim);">
-            Si fotografiaras el tren a <code>0.95c</code> con una cámara ultrarrápida, <strong>¡no lo verías aplastado como un acordeón!</strong> La luz de la esquina trasera recorre más distancia hasta la lente que la de la esquina delantera, requiriendo salir antes. Esta diferencia en los tiempos de vuelo de los fotones compensa la contracción visual, haciendo que el tren parezca <strong>ópticamente rotado en 3D</strong> en un ángulo <code>θ = arcsin(v/c)</code>. La simulación modela las coordenadas de laboratorio reales, no la ilusión óptica de la retina.
+            Si fotografiaras un objeto relativista a <code>0.95c</code> con una cámara ultrarrápida, <strong>¡no lo verías simplemente aplastado como un acordeón!</strong> La luz de la esquina trasera recorre más distancia hasta la lente que la de la esquina delantera, requiriendo salir antes. Esta diferencia en los tiempos de vuelo de los fotones compensa la contracción visual, haciendo que un objeto compacto visto a distancia parezca <strong>ópticamente rotado en 3D</strong> (efecto Terrell–Penrose). La simulación modela las coordenadas simultáneas de laboratorio, no la ilusión óptica de la retina.
           </p>
         </div>
       </div>
@@ -361,7 +369,7 @@
           <strong style="color:var(--color-accent-2);">1. En el vagón (K' en reposo propio):</strong> La bombilla está exactamente en el centro y las paredes están a la misma distancia <code>L₀</code>. Como la luz viaja a rapidez <code>c</code> en ambas direcciones, alcanza los detectores A y B <strong>al mismo tiempo exacto (simultáneos, Δt' = 0)</strong>.
         </p>
         <p style="margin:0;">
-          <strong style="color:var(--color-accent);">2. En el andén (K ve pasar el vagón a +β·c):</strong> La luz también viaja a rapidez <code>c</code> en ambas direcciones. Pero mientras la luz viaja, el detector trasero A <em>avanza al encuentro</em> de la luz (recorre menos distancia), mientras el detector delantero B <em>se aleja huyendo</em> de la luz. Por tanto, la luz impacta en A <strong>antes</strong> que en B (<code>t_A &lt; t_B</code>, <strong>no simultáneos</strong>).
+          <strong style="color:var(--color-accent);">2. En el andén (K ve pasar el vagón a +β·c):</strong> La luz también viaja a rapidez <code>c</code> en ambas direcciones. Pero mientras la luz viaja, el detector trasero A <em>avanza al encuentro</em> de la luz (recorre menos distancia), mientras el detector delantero B <em>se aleja huyendo</em> de la luz. Por tanto, el evento P ocurre <strong>antes</strong> que el evento Q (<code>t_P &lt; t_Q</code>, <strong>no simultáneos</strong>).
         </p>
         <p style="margin:0;">
           <strong style="color:var(--color-success);">3. Conclusión fundamental:</strong> Ambos observadores tienen razón en su propio sistema de referencia. La constancia de la velocidad de la luz <code>c</code> exige que <strong>dos sucesos que son simultáneos para un observador, NO lo sean para otro que se mueve respecto a él</strong>.

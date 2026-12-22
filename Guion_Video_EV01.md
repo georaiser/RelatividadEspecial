@@ -59,7 +59,7 @@
   >
   > Pero si cambiamos la cámara al observador en el **andén** (sistema $K$), la luz sigue viajando a la misma velocidad $c$ hacia ambos lados; sin embargo, mientras la luz viaja, el detector trasero del vagón avanza al encuentro de la luz y el detector delantero se aleja. Por eso, desde el andén el rayo golpea primero atrás ($0.50\text{ s}$) y después adelante ($2.00\text{ s}$). Esta es la primera gran consecuencia: **la simultaneidad es relativa**; dos eventos que ocurren al mismo tiempo para un observador, ocurren en instantes distintos para otro.
   >
-  > La segunda consecuencia aparece cuando **disparamos una sonda** hacia adelante a $0.50c$ desde el vagón que ya viaja a $0.60c$. Según Galileo, las velocidades se sumarían dando $1.10c$, superando a la luz (representado por la esfera roja). Pero en la realidad relativista de Einstein y Lorentz, como el tiempo y el espacio se transforman, la suma se divide por el factor $(1 + u'v/c^2)$, dando $0.8462c$ (la esfera verde). Así, ninguna partícula ni señal puede superar jamás la velocidad límite $c$.»
+  > La segunda consecuencia aparece cuando **disparamos una sonda** hacia adelante a $0.50c$ desde el vagón que ya viaja a $0.60c$. Según Galileo, las velocidades se sumarían dando $1.10c$, superando al pulso amarillo de luz (representado por el cono rojo). Pero en la realidad relativista de Einstein y Lorentz, como el tiempo y el espacio se transforman, la suma se divide por el factor $(1 + u'v/c^2)$, dando $0.8462c$ (el cono verde, siempre detrás de la luz). Así, ninguna partícula ni señal puede superar jamás la velocidad límite $c$.»
 
 ---
 
