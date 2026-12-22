@@ -42,9 +42,9 @@
   >
   > Para entender por qué nació esta teoría, debemos situarnos a finales del siglo XIX. En esa época la física vivía una crisis profunda entre sus dos grandes pilares:
   > - Por un lado, la **mecánica clásica de Galileo y Newton** asumía que el tiempo era absoluto —igual para cualquier observador en el universo ($t' = t$)— y que las velocidades simplemente se sumaban ($u = u' + v$).
-  > - Por otro lado, las **ecuaciones del electromagnetismo de Maxwell** demostraban que la luz en el vacío es una onda electromagnética que viaja siempre a una rapidez fija de casi $300\,000\text{ km/s}$ ($c = 1/\sqrt{\varepsilon_0 \mu_0}$), sin importar quién la emita.
+  > - Por otro lado, las **ecuaciones del electromagnetismo de Maxwell (1864)** demostraban que la luz es una onda electromagnética con una rapidez bien definida de casi $300\,000\text{ km/s}$ ($c = 1/\sqrt{\varepsilon_0 \mu_0}$), **pero sin indicar respecto a qué sistema de referencia**.
   >
-  > Para salvar la física clásica, se pensó que existía un medio invisible llamado **éter**, y que la velocidad de la luz solo era fija respecto a ese éter. Pero en **1887**, el experimento de **Michelson y Morley** buscó medir el movimiento de la Tierra a través del éter y obtuvo un resultado nulo: el éter no existe.
+  > Para conciliar esto con Newton, Maxwell y los físicos de la época supusieron que existía un medio invisible llamado **éter**, y que la rapidez de la luz valía $c$ solo respecto a ese éter en reposo. Pero en **1887**, el experimento de **Michelson y Morley** buscó medir el movimiento de la Tierra a través del éter y obtuvo un resultado nulo: el éter no existe.
   >
   > En **1905**, Einstein resolvió esta contradicción con la **Teoría Especial de la Relatividad**. Demostró que el espacio y el tiempo no son absolutos ni independientes, sino que forman un solo tejido —el **espacio-tiempo**— a partir de dos postulados simples:
   > 1. **Primer Postulado (Principio de Relatividad):** Las leyes de la física son exactamente las mismas en todos los sistemas de referencia inerciales (los que se mueven a velocidad constante). Ningún experimento permite distinguir el reposo absoluto del movimiento uniforme.

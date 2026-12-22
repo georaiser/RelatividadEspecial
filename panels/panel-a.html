@@ -41,10 +41,10 @@
   <div class="info-box accent-left" style="margin-bottom:var(--space-md);">
     <h3>¿Qué es la Teoría Especial de la Relatividad (TER) y por qué surgió en 1905?</h3>
     <p style="margin-bottom:var(--space-xs);font-size:0.88rem;line-height:1.6;">
-      La <strong>Teoría Especial de la Relatividad</strong> (Einstein, 1905) es el marco físico que describe el movimiento cuando no hay gravedad (sistemas inerciales). Demostró que el espacio y el tiempo no son absolutos ni independientes, sino que forman un solo tejido: el <strong>espacio-tiempo</strong>.
+      La <strong>Teoría Especial de la Relatividad</strong> (Einstein, 1905) describe el espacio, el tiempo y el movimiento en <strong>sistemas de referencia inerciales</strong> (sin aceleración ni efectos gravitacionales significativos). Demostró que el espacio y el tiempo no son absolutos ni independientes, sino que forman un solo tejido: el <strong>espacio-tiempo</strong>.
     </p>
     <p style="margin:0;font-size:0.85rem;line-height:1.55;color:var(--color-text-dim);">
-      <strong style="color:var(--color-accent);">La crisis de la física clásica:</strong> En el siglo XIX chocaron la mecánica de <strong>Galileo y Newton</strong> (donde el tiempo es absoluto <code>t' = t</code> y las velocidades se suman <code>u = u' + v</code>) y el electromagnetismo de <strong>Maxwell</strong> (que predecía una velocidad fija para la luz en el vacío <code>c = 1/√(ε₀μ₀) ≈ 300 000 km/s</code>). En 1887, el experimento de <strong>Michelson y Morley</strong> intentó detectar el "viento de éter" y obtuvo un resultado nulo (<code>ΔN &lt; 0.01</code> franjas frente a <code>0.4</code> esperadas). Einstein resolvió la contradicción descartando el éter y estableciendo dos postulados:
+      <strong style="color:var(--color-accent);">La crisis de la física clásica:</strong> En el siglo XIX chocaron la mecánica de <strong>Galileo y Newton</strong> (donde el tiempo es absoluto <code>t' = t</code> y las velocidades se suman <code>u = u' + v</code>) y el electromagnetismo de <strong>Maxwell (1864)</strong> (que predecía ondas electromagnéticas con rapidez bien definida <code>c = 1/√(ε₀μ₀) ≈ 300 000 km/s</code>, sin indicar respecto a qué sistema de referencia). Para conciliar ambos, se supuso que <code>c</code> era relativa a un medio llamado <strong>éter</strong>; pero en 1887, <strong>Michelson y Morley</strong> buscaron el "viento de éter" y obtuvieron un resultado nulo (<code>ΔN &lt; 0.01</code> franjas frente a <code>0.4</code> esperadas). En 1905, <strong>Einstein</strong> descartó el éter y postuló que <code>c</code> es invariante para todo observador inercial:
     </p>
   </div>
 
@@ -64,10 +64,10 @@
 
     <div class="postulate-card p2">
       <div class="postulate-number">2.º Postulado — Invariancia de c</div>
-      <h3>La luz viaja a c = 2.998 × 10⁸ m/s para todo observador</h3>
+      <h3>La luz en el vacío viaja siempre a c ≈ 3 × 10⁸ m/s</h3>
       <p class="postulate-body">
-        La rapidez de la luz en el vacío es universal e independiente del movimiento de la fuente o receptor.
-        La simultaneidad y el tiempo absoluto dejan de existir.
+        Su rapidez en el vacío (<code>c = 299 792 458 m/s</code>) es idéntica en todo sistema inercial, sin importar el movimiento de la fuente ni del observador.
+        Como consecuencia, el tiempo absoluto deja de existir.
       </p>
       <div class="annotation annotation-purple" style="margin-top:var(--space-sm);">⚡ Simultaneidad relativa</div>
     </div>
@@ -147,7 +147,7 @@
       <!-- Vagón S' -->
       <div class="obs-card sp-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-xs);">
-          <h4>🚀 Sistema K' (Vagón en reposo co-móvil)</h4>
+          <h4>🚀 Sistema K' (Vagón — observador a bordo)</h4>
           <span class="train-status-badge waiting" id="badge-sp">En espera</span>
         </div>
         <div class="obs-row">
@@ -168,7 +168,7 @@
       <!-- Andén S -->
       <div class="obs-card s-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-xs);">
-          <h4>🏢 Sistema K (Andén en reposo de laboratorio)</h4>
+          <h4>🏢 Sistema K (Andén — observador en tierra)</h4>
           <span class="train-status-badge waiting" id="badge-s">En espera</span>
         </div>
         <div class="obs-row">
@@ -283,7 +283,7 @@
           </div>
 
           <div class="vc-verdict success-verdict">
-            ✓ <strong>2.º Postulado en acción:</strong> Como <code>c</code> es universal, el detector trasero A avanza al encuentro del pulso (llega antes a <code>0.50 s</code>) y el delantero B se aleja (llega después a <code>2.00 s</code>). Dos eventos simultáneos en K' <strong>NO son simultáneos en K</strong>.
+            ✓ <strong>2.º Postulado en acción:</strong> Como <code>c</code> es igual en ambas direcciones, el detector trasero A avanza al encuentro de la luz (llega antes, en <code>t<sub>P</sub></code>) y el delantero B se aleja (llega después, en <code>t<sub>Q</sub></code>). Dos eventos simultáneos en K' <strong>no son simultáneos en K</strong>.
           </div>
 
         </div>
@@ -347,15 +347,15 @@
       <h3 style="color:var(--color-accent-2);">🔍 ¿Por qué el tren cambia de tamaño con la velocidad? — Medir vs. Ver</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--space-md);margin-top:var(--space-xs);font-size:0.85rem;line-height:1.55;">
         <div>
-          <strong style="color:var(--color-accent);">1. Medida de Coordenadas (Contracción de Lorentz):</strong>
+          <strong style="color:var(--color-accent);">1. Lo que miden las coordenadas (Contracción de Lorentz):</strong>
           <p style="margin:4px 0 0 0;color:var(--color-text-dim);">
-            En el andén (K), la longitud del tren no es una propiedad absoluta, sino el conjunto de posiciones de sus extremos registradas al <em>mismo instante de tiempo t</em>. Como el espacio y el tiempo están entrelazados, esta distancia se contrae estrictamente a lo largo del eje X según <code>L = L₀ / γ = L₀√(1 − β²)</code>. La altura y el ancho <strong>no cambian</strong>. Sin esta contracción, el cálculo del tiempo de vuelo de la luz daría un desfase erróneo proporcional a <code>γ²</code> en lugar de <code>γ</code>.
+            En el andén (K), la longitud del vagón se define midiendo ambos extremos en el <em>mismo instante t</em>. Al moverse, esa longitud se acorta solo en la dirección del movimiento según <code>L = L₀ / γ = L₀√(1 − β²)</code>, mientras que el alto y el ancho <strong>no cambian</strong>. Sin esta contracción, el desfase temporal saldría erróneo (proporcional a <code>γ²</code> en vez de <code>γ</code>).
           </p>
         </div>
         <div>
-          <strong style="color:var(--color-success);">2. Visión Óptica Retiniana (Efecto Terrell-Penrose, 1959):</strong>
+          <strong style="color:var(--color-success);">2. Lo que vería una cámara (Efecto Terrell–Penrose, 1959):</strong>
           <p style="margin:4px 0 0 0;color:var(--color-text-dim);">
-            Si fotografiaras un objeto relativista a <code>0.95c</code> con una cámara ultrarrápida, <strong>¡no lo verías simplemente aplastado como un acordeón!</strong> La luz de la esquina trasera recorre más distancia hasta la lente que la de la esquina delantera, requiriendo salir antes. Esta diferencia en los tiempos de vuelo de los fotones compensa la contracción visual, haciendo que un objeto compacto visto a distancia parezca <strong>ópticamente rotado en 3D</strong> (efecto Terrell–Penrose). La simulación modela las coordenadas simultáneas de laboratorio, no la ilusión óptica de la retina.
+            En una foto instantánea a <code>0.95c</code> <strong>no verías el objeto simplemente aplastado</strong>: la luz que llega desde la parte trasera recorre más camino hasta la lente y debió salir antes. Esa diferencia en el tiempo de vuelo hace que un objeto compacto visto a distancia parezca <strong>rotado en 3D</strong>. La simulación muestra las coordenadas simultáneas de laboratorio, no la imagen óptica en la cámara.
           </p>
         </div>
       </div>
@@ -521,13 +521,13 @@
       <div class="insight-title">💡 La clave de la Relatividad: ¿Por qué las velocidades NO se suman linealmente (u ≠ u' + v)?</div>
       <div style="display:flex;flex-direction:column;gap:var(--space-sm);font-size:0.88rem;line-height:1.6;margin-top:var(--space-xs);">
         <p style="margin:0;">
-          <strong style="color:var(--color-accent-2);">1. En el vagón (K' en movimiento a v):</strong> El pasajero lanza una sonda hacia adelante a rapidez propia <code>u'</code> (medida respecto a la cabina con sus propios relojes).
+          <strong style="color:var(--color-accent-2);">1. En el vagón (K' a bordo):</strong> El pasajero dispara la sonda hacia adelante con rapidez propia <code>u'</code> respecto a la cabina. Dentro de K', tanto Galileo como Einstein miden exactamente la misma rapidez <code>u'</code>.
         </p>
         <p style="margin:0;">
-          <strong style="color:var(--color-accent);">2. En el andén (K ve pasar el vagón a +β·c):</strong> Galileo predice que la velocidad observada desde tierra es simplemente la suma directa <code>u = u' + v</code>. Pero para un vagón rápido (ej. 0.8c) y una sonda rápida (ej. 0.6c), Galileo daría <code>1.40c &gt; c</code>. El fantasma rojo en el visor 3D muestra la fantasía clásica imposible.
+          <strong style="color:var(--color-accent);">2. En el andén (K ve pasar el vagón a v = β·c):</strong> Galileo suma directamente <code>u = u' + v</code>. Con el vagón a <code>0.60c</code> y la sonda a <code>0.50c</code>, predice <code>1.10c &gt; c</code> (el cono rojo superior en el visor 3D, que adelanta al pulso amarillo de luz).
         </p>
         <p style="margin:0;">
-          <strong style="color:var(--color-success);">3. Conclusión de Einstein / Lorentz:</strong> Como el tiempo en el vagón no es absoluto y el espacio está contraído, la ley real de composición es <code>u = (u' + v) / (1 + u'·v/c²)</code> (sonda verde en el visor 3D). La velocidad observada <strong>siempre permanece estrictamente menor que c</strong>.
+          <strong style="color:var(--color-success);">3. Realidad de Einstein / Lorentz:</strong> Como espacio y tiempo se transforman juntos, la velocidad real medida desde el andén es <code>u = (u' + v) / (1 + u'·v/c²) = 0.8462c</code> (cono verde central), que <strong>siempre queda por debajo de c</strong>.
         </p>
       </div>
 
@@ -555,7 +555,7 @@
       <h3 style="color:var(--color-accent-2);">Lo que cambia entre observadores</h3>
       <ul class="summary-list" style="font-size:0.84rem;gap:4px;">
         <li>Coordenadas (x, t) de un evento</li>
-        <li>Simultaneidad espacial de sucesos distantes</li>
+        <li>Simultaneidad de eventos distantes</li>
         <li>Duración de intervalos temporales (dilatación)</li>
         <li>Longitud medida de objetos (contracción)</li>
       </ul>
@@ -565,7 +565,7 @@
       <ul class="summary-list" style="font-size:0.84rem;gap:4px;">
         <li>Rapidez de la luz: c en todo sistema inercial</li>
         <li>Intervalo espacio-temporal: Δs² = c²Δt² − Δx²</li>
-        <li>Leyes físicas y orden causal de sucesos</li>
+        <li>Leyes físicas y orden causal (eventos tipo tiempo, Δs² &gt; 0)</li>
         <li>Carga eléctrica y masa en reposo</li>
       </ul>
     </div>

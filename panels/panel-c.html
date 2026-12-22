@@ -37,7 +37,7 @@
 
   <!-- Info box contextual -->
   <div class="info-box accent-left" style="margin-bottom:var(--space-md);">
-    <h3>¿Qué es el Diagrama de Minkowski? (RE.pdf, diaps. 29–34; Clase 02, §3–4)</h3>
+    <h3>¿Qué es el Diagrama de Minkowski? (RE.pdf, diaps. 29–30, 54 y 64–67)</h3>
     <p>
       Un <strong>evento</strong> es un punto en el espacio-tiempo: un lugar y un instante simultáneamente.
       El diagrama de Minkowski lo representa con
@@ -53,7 +53,7 @@
   <div class="two-col formula-header">
     <div class="formula-box">
       <div class="formula-label">Eje ct' (línea de mundo de K')</div>
-      x = β·ct &ensp;→&ensp; pendiente Δx/Δ(ct) = β
+      x = β·ct &ensp;→&ensp; pendiente Δ(ct)/Δx = 1/β
     </div>
     <div class="formula-box" style="border-color:rgba(167,139,250,0.3);">
       <div class="formula-label">Eje x' (líneas de simultaneidad de K')</div>
@@ -157,7 +157,7 @@
     <!-- CANVAS FULL WIDTH: Minkowski C.1 -->
     <div class="canvas-wrapper canvas-minkowski" style="margin-bottom:var(--space-md);">
       <div class="canvas-title">
-        Diagrama de Minkowski — Geometría del Espacio-Tiempo (Pantalla Completa)
+        Diagrama de Minkowski — Geometría del Espacio-Tiempo
         <span class="canvas-subtitle">
           Ejes K (azul) · Ejes K' (violeta calibrado) · Cono de luz (amarillo a ±45°) · Proyecciones exactas de A
         </span>
@@ -191,7 +191,7 @@
     <div style="margin-bottom:var(--space-md);">
       <h3 class="section-heading sm-heading">Cono de luz y estructura causal</h3>
       <p class="mk-desc" style="margin-bottom:var(--space-xs);">
-        El <strong>cono de luz</strong> centrado en el Evento A divide el espacio-tiempo en tres regiones absolutas: Futuro Causal (<code>Δs² &gt; 0</code>), Superficie Lumínica (<code>Δs² = 0</code>) y Región Espacial (<code>Δs² &lt; 0</code>).
+        El <strong>cono de luz</strong> centrado en el Evento A divide el espacio-tiempo en tres regiones absolutas: Futuro y Pasado absolutos (<code>Δs² &gt; 0</code>), Superficie de luz (<code>Δs² = 0</code>) y Región espacial (<code>Δs² &lt; 0</code>).
       </p>
 
       <!-- Presets C.2 -->
@@ -269,7 +269,7 @@
     <!-- CANVAS FULL WIDTH: Minkowski C.2 -->
     <div class="canvas-wrapper canvas-minkowski" style="margin-bottom:var(--space-md);">
       <div class="canvas-title">
-        Cono de Luz y Conectividad Causal (Pantalla Completa)
+        Cono de Luz y Conectividad Causal
         <span class="canvas-subtitle">Cono de luz centrado en A (amarillo punteado) · Vector A→B coloreado por tipo causal</span>
       </div>
       <canvas id="c2-canvas" style="cursor:default;"></canvas>
@@ -301,7 +301,7 @@
             <td>Δs² &lt; 0</td>
             <td><span style="color:var(--color-accent-2);font-weight:700;">● Espacial</span></td>
             <td>Exterior del cono de luz</td>
-            <td>Acronal / No causal. El orden temporal puede invertirse. Distancia propia: <code>ΔL = √(−Δs²)</code>.</td>
+            <td>No causal (sin conexión posible). El orden temporal puede invertirse. Distancia propia: <code>ΔL = √(−Δs²)</code>.</td>
           </tr>
         </tbody>
       </table>
@@ -399,12 +399,12 @@
     <!-- CANVAS FULL WIDTH: Minkowski C.3 -->
     <div class="canvas-wrapper canvas-minkowski" style="margin-bottom:var(--space-md);">
       <div class="canvas-title">
-        Líneas de Simultaneidad en K y K' (Pantalla Completa)
+        Líneas de Simultaneidad en K y K'
         <span class="canvas-subtitle">— K (azul horizontal) &nbsp;·&nbsp; - - - K' (violeta inclinada con pendiente β)</span>
       </div>
       <canvas id="c3-canvas" style="cursor:default;"></canvas>
       <div class="controls-bar">
-        Arrastra A o B. Al variar β, las líneas de simultaneidad de K' rotan hiperbólicamente.
+        Arrastra A o B. Al variar β, las líneas de simultaneidad de K' se inclinan hacia el cono de luz.
         Si ambos eventos coinciden sobre la misma línea violeta, son estrictamente simultáneos en K'.
       </div>
     </div>
@@ -424,7 +424,7 @@
       <div class="info-box accent-left compact-box" style="margin-bottom:0;">
         <h3>Inversión del orden temporal</h3>
         <p style="margin:0;font-size:0.84rem;">
-          Si el intervalo A→B es de tipo espacial (<code>Δs² &lt; 0</code>), existe un observador inercial con velocidad <code>β = Δt / Δx</code> para el cual ambos eventos son simultáneos (<code>Δt' = 0</code>).
+          Si el intervalo A→B es de tipo espacial (<code>Δs² &lt; 0</code>), existe un observador inercial con velocidad <code>β = cΔt / Δx</code> (con <code>c = 1</code>: <code>Δt / Δx</code>) para el cual ambos eventos son simultáneos (<code>Δt' = 0</code>).
           Para velocidades mayores, el orden temporal se invierte: B ocurre antes que A en K'.
         </p>
       </div>

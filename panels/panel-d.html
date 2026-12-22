@@ -76,7 +76,7 @@
     <div style="margin-bottom:var(--space-md);">
       <h3 class="section-heading sm-heading">Dilatación del Tiempo (Δt = γ · Δt₀) y Efecto Doppler Transversal</h3>
       <p class="mk-desc" style="margin-bottom:var(--space-xs);">
-        <strong>Idea principal:</strong> El <em>tiempo propio</em> <code>Δt₀</code> lo mide un reloj en reposo respecto al evento (<code>Δx' = 0</code>).
+        <strong>Idea principal:</strong> El <em>tiempo propio</em> <code>Δt₀</code> lo mide un reloj en reposo respecto a los dos eventos (que ocurren en la misma posición, <code>Δx' = 0</code>).
         Visto desde el laboratorio a velocidad <code>v = βc</code>, el fotón recorre una diagonal más larga a la misma rapidez <code>c</code>:
         por Pitágoras <code>(cΔt/2)² = (vΔt/2)² + (cΔt₀/2)² ⟹ Δt = γ·Δt₀</code>. Todo reloj en movimiento marcha más lento.
       </p>
@@ -160,7 +160,7 @@
     <div class="canvas-wrapper" style="margin-bottom:var(--space-md);">
       <div class="canvas-title">
         Simulación Interactiva: El Reloj de Luz (Light Clock)
-        <span class="canvas-subtitle">Izquierda: K' en reposo (vertical 2L) &nbsp;·&nbsp; Derecha: K en movimiento (diagonal c·Δt con triángulo de Pitágoras)</span>
+        <span class="canvas-subtitle">Izquierda: K' en reposo (vertical 2L) &nbsp;·&nbsp; Derecha: desde K (reloj en movimiento, diagonal c·Δt y triángulo de Pitágoras)</span>
       </div>
       <canvas id="canvas-light-clock"></canvas>
       <div class="anim-controls">
@@ -215,7 +215,7 @@
         <div class="ev-year">Predicción 1907 (Einstein) · Experimento 1938 (Ives &amp; Stilwell)</div>
         <div class="ev-title">1. Efecto Doppler Transversal</div>
         <div class="ev-body">
-          Cuando una fuente luminosa se observa perpendicularmente a su movimiento (<code>θ = 90°</code>), no se acerca ni se aleja, por lo que la física clásica predice <strong>cero efecto Doppler</strong>. Sin embargo, Einstein predijo en 1907 que, al atrasarse el tiempo interno del átomo en movimiento, su frecuencia de emisión disminuye por el factor de Lorentz:
+          Cuando una fuente luminosa se observa perpendicularmente a su movimiento (<code>θ = 90°</code>), no se acerca ni se aleja, por lo que la física clásica predice <strong>cero efecto Doppler</strong>. Sin embargo, Einstein predijo en 1907 que, como el reloj interno del átomo en movimiento marcha más lento, su frecuencia de emisión disminuye por el factor de Lorentz:
           <br/><code>f<sub>⊥</sub> = f₀ / γ = f₀√(1 − β²)</code> &nbsp;|&nbsp; <code>Δλ / λ₀ = γ − 1 ≈ ½β²</code>.
           <br/>En <strong>1938, H. Ives y G. Stilwell</strong> midieron rayos canales de hidrógeno a <code>v ≈ 0.005c</code> (<code>Δλ/λ₀ ≈ 1.25×10⁻⁵</code>), logrando la primera prueba experimental directa de la dilatación del tiempo.
         </div>
@@ -413,7 +413,7 @@
     <div class="insight-box" style="margin-bottom:var(--space-md);">
       <div class="insight-title">💡 Lo importante</div>
       <p style="margin:0;font-size:0.86rem;line-height:1.55;">
-        El muón «siente» solo <code>Δt'</code> (unos pocos μs), no los ~50 μs que mide la Tierra. Por eso una fracción apreciable llega al suelo.
+        El muón «siente» solo su tiempo propio <code>Δt'</code> (unos pocos μs), no el intervalo mucho mayor <code>Δt</code> que mide la Tierra (p. ej. ~50 μs para 15 km a 0.995c). Por eso una fracción apreciable llega al suelo.
         El signo menos de <code>Δs² = (cΔt)² − Δx²</code> es el que le «resta» tiempo al reloj del muón: el movimiento en el espacio se descuenta del tiempo propio.
       </p>
     </div>

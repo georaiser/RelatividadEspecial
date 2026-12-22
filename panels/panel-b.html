@@ -57,7 +57,7 @@
       K' se aleja de K con velocidad constante <code>v = β·c</code> a lo largo del eje x.
       Los orígenes coinciden en <code>t = t' = 0</code>.
       Usando el <strong>factor de escala de Bondi</strong> <code>k = √((1+β)/(1−β))</code>
-      y señales luminosas de radar, se deducen las transformaciones sin postular la forma lineal.
+      y señales luminosas de radar, se deducen las transformaciones usando solo pulsos de luz y relojes propios.
       De k se obtiene directamente: <code>γ = (k + k⁻¹)/2</code>, <code>γβ = (k − k⁻¹)/2</code>.
     </p>
   </div>
@@ -182,7 +182,7 @@
     <!-- CANVAS FULL WIDTH: Diagrama de Minkowski -->
     <div class="canvas-wrapper" style="margin-bottom:var(--space-md);">
       <div class="canvas-title">
-        Diagrama de Minkowski — Vista algebraica (Pantalla Completa)
+        Diagrama de Minkowski — Vista algebraica
         <span class="canvas-subtitle">Ejes K (azul) y K' (violeta inclinado) · Cono de luz (45°) · Un solo evento E proyectado en ambos sistemas</span>
       </div>
       <canvas id="coord-canvas"></canvas>
@@ -197,7 +197,7 @@
       <div class="insight-title">💡 Idea clave</div>
       <p>
         Las coordenadas <code>x</code> y <code>t</code> son relativas al sistema, como la sombra de un objeto depende del ángulo del sol.
-        El evento E es único e invariante. Cuando β → 0, γ → 1 y las Lorentz se reducen a Galileo:
+        El evento E es único e invariante. Cuando β → 0, γ → 1 y las transformaciones de Lorentz se reducen a las de Galileo:
         <code>x' = x − vt</code>, <code>t' = t</code>.
       </p>
     </div>
@@ -293,7 +293,7 @@
     <!-- CANVAS FULL WIDTH: Diagrama de Minkowski de Simultaneidad -->
     <div class="canvas-wrapper" style="margin-bottom:var(--space-md);">
       <div class="canvas-title">
-        Diagrama de Minkowski — Líneas de Simultaneidad (Pantalla Completa)
+        Diagrama de Minkowski — Líneas de Simultaneidad
         <span class="canvas-subtitle">Líneas continuas (simultaneidad en K) · Líneas discontinuas inclinadas con pendiente β (simultaneidad en K')</span>
       </div>
       <canvas id="sim-canvas"></canvas>
@@ -395,7 +395,7 @@
     <div class="canvas-wrapper" style="margin-bottom:var(--space-md);">
       <div class="canvas-title">
         Invariancia del Intervalo: Componentes cambiantes vs. Invariante absoluto
-        <span class="canvas-subtitle">Observa cómo la distancia espacial Δx'² (azul) y el tiempo c²Δt'² (violeta) varían con β, mientras su diferencia métrica Δs'² (verde) permanece inquebrantablemente constante</span>
+        <span class="canvas-subtitle">Observa cómo la distancia espacial Δx'² (azul) y el tiempo c²Δt'² (violeta) varían con β, mientras su diferencia Δs'² (verde) permanece estrictamente constante</span>
       </div>
       <canvas id="interval-canvas"></canvas>
       <div class="controls-bar">
@@ -436,7 +436,7 @@
       <div class="insight-title">💡 Hacia la Geometría Hiperbólica (Panel C)</div>
       <p style="margin:0;font-size:0.85rem;">
         La invariancia de Δs² define hipérbolas invariantes en el espacio-tiempo (<code>t² − x² = const</code>).
-        Esta geometría métrica se visualiza interactivamente con líneas de universo y rotaciones hiperbólicas en el <strong>Panel C</strong>.
+        Esta geometría se visualiza interactivamente con líneas de mundo y ejes inclinados en el <strong>Panel C</strong>.
       </p>
     </div>
 
