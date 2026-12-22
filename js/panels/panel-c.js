@@ -38,13 +38,15 @@
   const PST = function(a) { return 'rgba(100,110,140,' + a + ')'; };
 
   /* =====================================================================
-     ESTADO
+     ESTADO (independiente por pestaña para que cada escenario sea fiel a su preset)
   ===================================================================== */
   const state = {
     beta: 0.6,
-    A: { x: -2, ct: 1 },
-    B: { x:  1, ct: 3 },
+    c1: { A: { x:  0, ct: 3 } },
+    c2: { A: { x:  0, ct: 0 }, B: { x: 1, ct: 3 } },
+    c3: { A: { x: -3, ct: 0 }, B: { x: 3, ct: 0 } },
   };
+  const SIMUL_EPS = 0.03;
 
   /* =====================================================================
      CANVASES
@@ -408,8 +410,9 @@
         if (first1) { ctx.moveTo(p1.px, p1.py); first1 = false; } else { ctx.lineTo(p1.px, p1.py); }
       }
       ctx.stroke();
-      /* Etiqueta de hiperbola */
-      var hp = toCanvas(d, 0, Math.sqrt(ds2));
+      /* Etiqueta de hiperbola temporal en la rama correspondiente (ct >= 0 o ct < 0) */
+      var signCt = event.ct >= 0 ? 1 : -1;
+      var hp = toCanvas(d, 0, signCt * Math.sqrt(ds2));
       if (hp.px > 0 && hp.px < d.W && hp.py > 10 && hp.py < d.H - 10) {
         var htxt = '\u0394s\u00b2 = ' + fmt(ds2, 2);
         ctx.fillStyle = K(0.65);
@@ -419,15 +422,23 @@
     } else {
       ctx.strokeStyle = KP(0.28);
       var absDs2 = -ds2;
+      var signX = event.x >= 0 ? 1 : -1;
       ctx.beginPath();
       var first2 = true;
       for (var ct = -RANGE; ct <= RANGE; ct += 0.08) {
-        var x2 = Math.sign(event.x >= 0 ? 1 : -1) * Math.sqrt(ct * ct + absDs2);
+        var x2 = signX * Math.sqrt(ct * ct + absDs2);
         var p2 = toCanvas(d, x2, ct);
         if (p2.px < -10 || p2.px > d.W + 10 || p2.py < -10 || p2.py > d.H + 10) { first2 = true; continue; }
         if (first2) { ctx.moveTo(p2.px, p2.py); first2 = false; } else { ctx.lineTo(p2.px, p2.py); }
       }
       ctx.stroke();
+      /* Etiqueta de hiperbola espacial en la rama correspondiente */
+      var hp2 = toCanvas(d, signX * Math.sqrt(absDs2), 0);
+      if (hp2.px > 0 && hp2.px < d.W && hp2.py > 10 && hp2.py < d.H - 10) {
+        ctx.fillStyle = KP(0.75);
+        ctx.font = '9px Consolas, monospace';
+        ctx.fillText('\u0394s\u00b2 = ' + fmt(ds2, 2), hp2.px + (signX > 0 ? 6 : -68), hp2.py - 6);
+      }
     }
     ctx.setLineDash([]);
     ctx.restore();
@@ -662,7 +673,7 @@
   function drawSimulLines(ctx, d, beta, A, B) {
     var W = d.W, H = d.H;
 
-    var EPS   = 0.05;
+    var EPS   = SIMUL_EPS;
     var dtK   = B.ct - A.ct;
     var trA   = Lorentz.transform(A.x, A.ct, beta);
     var trB   = Lorentz.transform(B.x, B.ct, beta);
@@ -838,7 +849,6 @@
     if (canvas.width === 0 || canvas.height === 0) return;
     var d = dCtx(canvas);
     var beta = state.beta;
-    var A = state.A, B = state.B;
 
     drawBackground(ctx, d);
     drawGrid(ctx, d);
@@ -846,33 +856,36 @@
     switch (mode) {
 
       case 'events':
+        var A1 = state.c1.A;
         drawOriginLightCone(ctx, d);
         drawKAxes(ctx, d);
         if (beta > 0.005) drawKprimeAxes(ctx, d, beta);
-        drawCalibrationHyperbola(ctx, d, A);
+        drawCalibrationHyperbola(ctx, d, A1);
         drawWorldlineKprime(ctx, d, beta);
-        drawEventProjections(ctx, d, A, beta);
-        drawEventDot(ctx, d, A, 'A', PAL.kAxis);
+        drawEventProjections(ctx, d, A1, beta);
+        drawEventDot(ctx, d, A1, 'A', PAL.kAxis);
         break;
 
       case 'causal':
+        var A2 = state.c2.A, B2 = state.c2.B;
         drawKAxes(ctx, d);
         if (beta > 0.005) drawKprimeAxes(ctx, d, beta);
-        drawLightConeAtEvent(ctx, d, A);
-        drawIntervalLine(ctx, d, A, B);
-        drawEventDot(ctx, d, A, 'A', PAL.kAxis);
-        drawEventDot(ctx, d, B, 'B', PAL.kpAxis);
+        drawLightConeAtEvent(ctx, d, A2);
+        drawIntervalLine(ctx, d, A2, B2);
+        drawEventDot(ctx, d, A2, 'A', PAL.kAxis);
+        drawEventDot(ctx, d, B2, 'B', PAL.kpAxis);
         break;
 
       case 'simul':
+        var A3 = state.c3.A, B3 = state.c3.B;
         drawKAxes(ctx, d);
-        if (beta > 0.005) drawKprimeAxesSimple(ctx, d, beta);
+        if (beta > 0.005) drawKprimeAxes(ctx, d, beta);
         drawOriginLightCone(ctx, d);
-        drawSimulLines(ctx, d, beta, A, B);
-        var trSA = Lorentz.transform(A.x, A.ct, beta);
-        var trSB = Lorentz.transform(B.x, B.ct, beta);
-        drawEventDot(ctx, d, A, 'A', PAL.kAxis,  "x'=" + fmt(trSA.x,2) + "  ct'=" + fmt(trSA.t,2));
-        drawEventDot(ctx, d, B, 'B', PAL.kpAxis, "x'=" + fmt(trSB.x,2) + "  ct'=" + fmt(trSB.t,2));
+        drawSimulLines(ctx, d, beta, A3, B3);
+        var trSA = Lorentz.transform(A3.x, A3.ct, beta);
+        var trSB = Lorentz.transform(B3.x, B3.ct, beta);
+        drawEventDot(ctx, d, A3, 'A', PAL.kAxis,  "x'=" + fmt(trSA.x,2) + "  ct'=" + fmt(trSA.t,2));
+        drawEventDot(ctx, d, B3, 'B', PAL.kpAxis, "x'=" + fmt(trSB.x,2) + "  ct'=" + fmt(trSB.t,2));
         break;
     }
   }
@@ -887,7 +900,7 @@
     return Math.sqrt((px - e.px) * (px - e.px) + (py - e.py) * (py - e.py)) < 18;
   }
 
-  function setupDrag(canvas, mode) {
+  function setupDrag(canvas, mode, tabKey) {
     function pos(e) {
       var r = canvas.getBoundingClientRect();
       return {
@@ -897,19 +910,19 @@
     }
 
     canvas.addEventListener('mousedown', function(e) {
-      var p = pos(e), d = dCtx(canvas);
-      if (hitRadius(d, p.px, p.py, state.A)) {
-        drag = { target: 'A', canvas: canvas, mode: mode }; canvas.style.cursor = 'grabbing';
-      } else if (mode !== 'events' && hitRadius(d, p.px, p.py, state.B)) {
-        drag = { target: 'B', canvas: canvas, mode: mode }; canvas.style.cursor = 'grabbing';
+      var p = pos(e), d = dCtx(canvas), ts = state[tabKey];
+      if (hitRadius(d, p.px, p.py, ts.A)) {
+        drag = { target: 'A', tabKey: tabKey, canvas: canvas, mode: mode }; canvas.style.cursor = 'grabbing';
+      } else if (mode !== 'events' && hitRadius(d, p.px, p.py, ts.B)) {
+        drag = { target: 'B', tabKey: tabKey, canvas: canvas, mode: mode }; canvas.style.cursor = 'grabbing';
       }
     });
 
     canvas.addEventListener('mousemove', function(e) {
-      var p = pos(e), d = dCtx(canvas);
+      var p = pos(e), d = dCtx(canvas), ts = state[tabKey];
       if (!drag || drag.canvas !== canvas) {
-        var overA = hitRadius(d, p.px, p.py, state.A);
-        var overB = mode !== 'events' && hitRadius(d, p.px, p.py, state.B);
+        var overA = hitRadius(d, p.px, p.py, ts.A);
+        var overB = mode !== 'events' && hitRadius(d, p.px, p.py, ts.B);
         canvas.style.cursor = (overA || overB) ? 'grab' : 'default';
         return;
       }
@@ -917,8 +930,8 @@
       var mg = 0.3;
       phys.x  = clamp(phys.x,  -RANGE + mg, RANGE - mg);
       phys.ct = clamp(phys.ct, -RANGE + mg, RANGE - mg);
-      if (drag.target === 'A') { state.A.x = phys.x; state.A.ct = phys.ct; syncInputs('A'); }
-      else                     { state.B.x = phys.x; state.B.ct = phys.ct; syncInputs('B'); }
+      if (drag.target === 'A') { ts.A.x = phys.x; ts.A.ct = phys.ct; syncInputs(tabKey, 'A'); }
+      else                     { ts.B.x = phys.x; ts.B.ct = phys.ct; syncInputs(tabKey, 'B'); }
       updateAll();
     });
 
@@ -930,9 +943,9 @@
       e.preventDefault();
       var t = e.touches[0];
       var p = pos({ clientX: t.clientX, clientY: t.clientY });
-      var d = dCtx(canvas);
-      if (hitRadius(d, p.px, p.py, state.A))                      drag = { target: 'A', canvas: canvas, mode: mode };
-      else if (mode !== 'events' && hitRadius(d, p.px, p.py, state.B)) drag = { target: 'B', canvas: canvas, mode: mode };
+      var d = dCtx(canvas), ts = state[tabKey];
+      if (hitRadius(d, p.px, p.py, ts.A))                              drag = { target: 'A', tabKey: tabKey, canvas: canvas, mode: mode };
+      else if (mode !== 'events' && hitRadius(d, p.px, p.py, ts.B))    drag = { target: 'B', tabKey: tabKey, canvas: canvas, mode: mode };
     }, { passive: false });
 
     canvas.addEventListener('touchmove', function(e) {
@@ -940,34 +953,31 @@
       e.preventDefault();
       var t = e.touches[0];
       var p = pos({ clientX: t.clientX, clientY: t.clientY });
-      var d = dCtx(canvas);
+      var d = dCtx(canvas), ts = state[tabKey];
       var phys = toPhys(d, p.px, p.py);
       var mg = 0.3;
       phys.x  = clamp(phys.x,  -RANGE + mg, RANGE - mg);
       phys.ct = clamp(phys.ct, -RANGE + mg, RANGE - mg);
-      if (drag.target === 'A') { state.A.x = phys.x; state.A.ct = phys.ct; syncInputs('A'); }
-      else                     { state.B.x = phys.x; state.B.ct = phys.ct; syncInputs('B'); }
+      if (drag.target === 'A') { ts.A.x = phys.x; ts.A.ct = phys.ct; syncInputs(tabKey, 'A'); }
+      else                     { ts.B.x = phys.x; ts.B.ct = phys.ct; syncInputs(tabKey, 'B'); }
       updateAll();
     }, { passive: false });
 
     window.addEventListener('touchend', function() { drag = null; });
   }
 
-  function syncInputs(target) {
+  function syncInputs(tabKey, target) {
+    var ts = state[tabKey];
     if (target === 'A') {
-      ['c1', 'c2', 'c3'].forEach(function(prefix) {
-        var xi  = el(prefix + '-ax');
-        var cti = el(prefix + '-act');
-        if (xi)  xi.value  = state.A.x.toFixed(2);
-        if (cti) cti.value = state.A.ct.toFixed(2);
-      });
-    } else {
-      ['c2', 'c3'].forEach(function(prefix) {
-        var xi  = el(prefix + '-bx');
-        var cti = el(prefix + '-bct');
-        if (xi)  xi.value  = state.B.x.toFixed(2);
-        if (cti) cti.value = state.B.ct.toFixed(2);
-      });
+      var xi  = el(tabKey + '-ax');
+      var cti = el(tabKey + '-act');
+      if (xi)  xi.value  = ts.A.x.toFixed(2);
+      if (cti) cti.value = ts.A.ct.toFixed(2);
+    } else if (ts.B) {
+      var xiB  = el(tabKey + '-bx');
+      var ctiB = el(tabKey + '-bct');
+      if (xiB)  xiB.value  = ts.B.x.toFixed(2);
+      if (ctiB) ctiB.value = ts.B.ct.toFixed(2);
     }
   }
 
@@ -984,13 +994,13 @@
   }
 
   function causalInfo(type) {
-    if (type === 'temporal') return { name: 'Tipo temporal', label: 'Temporal', cls: 'annotation-blue',  color: '#60a5fa', cardCls: 'causal-temporal', desc: 'Interior del cono de luz. Conexion causal posible (v < c). Orden temporal absoluto.' };
+    if (type === 'temporal') return { name: 'Tipo temporal', label: 'Temporal', cls: 'annotation-blue',  color: '#60a5fa', cardCls: 'causal-temporal', desc: 'Interior del cono de luz. Conexión causal posible (v < c). Orden temporal absoluto.' };
     if (type === 'luz')      return { name: 'Tipo luz (nulo)', label: 'Luz',    cls: 'annotation-yellow', color: '#fde047', cardCls: 'causal-light',    desc: 'Superficie del cono. Conectados por señal luminosa. Tiempo propio nulo.' };
     return                          { name: 'Tipo espacial', label: 'Espacial', cls: 'annotation-purple', color: '#c084fc', cardCls: 'causal-spatial',  desc: 'Exterior del cono. No causal. El orden temporal puede invertirse.' };
   }
 
   function updateEventsTab() {
-    var beta = state.beta, A = state.A;
+    var beta = state.beta, A = state.c1.A;
     var gamma = Lorentz.gamma(beta);
     var k = bondik(beta);
     var Ap  = Lorentz.transform(A.x, A.ct, beta);
@@ -1011,7 +1021,7 @@
   }
 
   function updateCausalTab() {
-    var A = state.A, B = state.B;
+    var A = state.c2.A, B = state.c2.B;
     var dx = B.x - A.x, dct = B.ct - A.ct;
     var ds2  = Lorentz.spacetimeInterval(dx, dct);
     var type = Lorentz.classifyInterval(ds2);
@@ -1028,12 +1038,12 @@
   }
 
   function updateSimulTab() {
-    var beta = state.beta, A = state.A, B = state.B;
+    var beta = state.beta, A = state.c3.A, B = state.c3.B;
     var Ap = Lorentz.transform(A.x, A.ct, beta);
     var Bp = Lorentz.transform(B.x, B.ct, beta);
     var dtK  = B.ct - A.ct;
     var dtKp = Bp.t - Ap.t;
-    var EPS  = 1e-9;
+    var EPS  = SIMUL_EPS;
 
     el('c3-dt-k').textContent  = fmt(dtK);
     el('c3-dt-kp').textContent = fmt(dtKp);
@@ -1077,51 +1087,51 @@
     updateAll();
   });
 
-  function bindInput(id, sk, coord) {
+  function bindInput(id, tabKey, sk, coord) {
     var inp = el(id);
     if (!inp) return;
     inp.addEventListener('input', function() {
       var v = parseFloat(inp.value);
       if (!isNaN(v)) {
-        state[sk][coord] = clamp(v, -RANGE + 0.3, RANGE - 0.3);
-        syncInputs(sk);
+        state[tabKey][sk][coord] = clamp(v, -RANGE + 0.3, RANGE - 0.3);
         updateAll();
       }
     });
   }
-  bindInput('c1-ax',  'A', 'x');  bindInput('c1-act', 'A', 'ct');
-  bindInput('c2-ax',  'A', 'x');  bindInput('c2-act', 'A', 'ct');
-  bindInput('c2-bx',  'B', 'x');  bindInput('c2-bct', 'B', 'ct');
-  bindInput('c3-ax',  'A', 'x');  bindInput('c3-act', 'A', 'ct');
-  bindInput('c3-bx',  'B', 'x');  bindInput('c3-bct', 'B', 'ct');
+  bindInput('c1-ax',  'c1', 'A', 'x');  bindInput('c1-act', 'c1', 'A', 'ct');
+  bindInput('c2-ax',  'c2', 'A', 'x');  bindInput('c2-act', 'c2', 'A', 'ct');
+  bindInput('c2-bx',  'c2', 'B', 'x');  bindInput('c2-bct', 'c2', 'B', 'ct');
+  bindInput('c3-ax',  'c3', 'A', 'x');  bindInput('c3-act', 'c3', 'A', 'ct');
+  bindInput('c3-bx',  'c3', 'B', 'x');  bindInput('c3-bct', 'c3', 'B', 'ct');
 
   /* =====================================================================
      PRESETS
   ===================================================================== */
-  function setupPresets(containerId, hasB) {
+  function setupPresets(containerId, tabKey, hasB) {
     var container = el(containerId);
     if (!container) return;
     container.querySelectorAll('.preset-btn').forEach(function(btn) {
       btn.addEventListener('click', function() {
         container.querySelectorAll('.preset-btn').forEach(function(b) { b.classList.remove('active-preset'); });
         btn.classList.add('active-preset');
+        var ts = state[tabKey];
         if (btn.dataset.ax !== undefined) {
-          state.A.x  = parseFloat(btn.dataset.ax);
-          state.A.ct = parseFloat(btn.dataset.act);
-          syncInputs('A');
+          ts.A.x  = parseFloat(btn.dataset.ax);
+          ts.A.ct = parseFloat(btn.dataset.act);
+          syncInputs(tabKey, 'A');
         }
         if (hasB && btn.dataset.bx !== undefined) {
-          state.B.x  = parseFloat(btn.dataset.bx);
-          state.B.ct = parseFloat(btn.dataset.bct);
-          syncInputs('B');
+          ts.B.x  = parseFloat(btn.dataset.bx);
+          ts.B.ct = parseFloat(btn.dataset.bct);
+          syncInputs(tabKey, 'B');
         }
         updateAll();
       });
     });
   }
-  setupPresets('presets-c1', false);
-  setupPresets('presets-c2', true);
-  setupPresets('presets-c3', true);
+  setupPresets('presets-c1', 'c1', false);
+  setupPresets('presets-c2', 'c2', true);
+  setupPresets('presets-c3', 'c3', true);
 
   /* =====================================================================
      UPDATE ALL
@@ -1139,12 +1149,13 @@
   /* =====================================================================
      INIT
   ===================================================================== */
-  setupDrag(c1, 'events');
-  setupDrag(c2, 'causal');
-  setupDrag(c3, 'simul');
+  setupDrag(c1, 'events', 'c1');
+  setupDrag(c2, 'causal', 'c2');
+  setupDrag(c3, 'simul',  'c3');
   resizeAll();
-  syncInputs('A');
-  syncInputs('B');
+  syncInputs('c1', 'A');
+  syncInputs('c2', 'A'); syncInputs('c2', 'B');
+  syncInputs('c3', 'A'); syncInputs('c3', 'B');
   updateAll();
 
 })();

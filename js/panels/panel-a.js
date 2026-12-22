@@ -108,7 +108,8 @@
   let detectorAMesh, detectorBMesh, shockwaveA, shockwaveB;
   let labelDetA, labelDetB, labelEmitO, labelEvP, labelEvQ;
   let pulseLeftMesh, pulseRightMesh, laserBeamLeft, laserBeamRight;
-  let probeMesh, galileoGhostMesh, probeLaser, refLightMesh, refLightBeam;
+  let probeMesh, galileoGhostMesh, galileoLaser, probeLaser, refLightMesh, refLightBeam;
+  let labelProbeEin, labelProbeGal, labelProbeLuz;
   let observerSGroup, starfield;
   let emitMarker, eventMarkerA, eventRingA, eventMarkerB, eventRingB;
 
@@ -580,27 +581,47 @@
     probeLaser.visible = false;
     scene.add(probeLaser);
 
-    // Marcador fantasma clásico de Galileo (u' + v)
-    const ghostGeo = new THREE.ConeGeometry(0.28, 0.85, 12);
+    // Marcador clásico de Galileo (u' + v): cono rojo brillante + estela láser roja
+    const ghostGeo = new THREE.ConeGeometry(0.32, 0.95, 16);
     ghostGeo.rotateZ(-Math.PI / 2);
-    const ghostMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, wireframe: true, transparent: true, opacity: 0.8 });
+    const ghostMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.92 });
     galileoGhostMesh = new THREE.Mesh(ghostGeo, ghostMat);
     galileoGhostMesh.visible = false;
     scene.add(galileoGhostMesh);
 
+    const gBeamGeo = new THREE.CylinderGeometry(0.05, 0.05, 1, 8);
+    gBeamGeo.rotateZ(Math.PI / 2);
+    const gBeamMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.7 });
+    galileoLaser = new THREE.Mesh(gBeamGeo, gBeamMat);
+    galileoLaser.visible = false;
+    scene.add(galileoLaser);
+
     // Pulso de luz de referencia (c) en modo sonda para evidenciar que Galileo > c y Einstein < c
-    const refGeo = new THREE.SphereGeometry(0.19, 16, 16);
+    const refGeo = new THREE.SphereGeometry(0.22, 16, 16);
     const refMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
     refLightMesh = new THREE.Mesh(refGeo, refMat);
     refLightMesh.visible = false;
     scene.add(refLightMesh);
 
-    const refBeamGeo = new THREE.CylinderGeometry(0.03, 0.03, 1, 8);
+    const refBeamGeo = new THREE.CylinderGeometry(0.04, 0.04, 1, 8);
     refBeamGeo.rotateZ(Math.PI / 2);
-    const refBeamMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.45 });
+    const refBeamMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.55 });
     refLightBeam = new THREE.Mesh(refBeamGeo, refBeamMat);
     refLightBeam.visible = false;
     scene.add(refLightBeam);
+
+    // Etiquetas 3D dinámicas para Modo 2 (Einstein, Galileo, Luz)
+    labelProbeGal = createLabelSprite('Galileo (u\'+v)', '#f43f5e');
+    labelProbeGal.visible = false;
+    scene.add(labelProbeGal);
+
+    labelProbeEin = createLabelSprite('Einstein (u<c)', '#34d399');
+    labelProbeEin.visible = false;
+    scene.add(labelProbeEin);
+
+    labelProbeLuz = createLabelSprite('Luz (c)', '#fde047');
+    labelProbeLuz.visible = false;
+    scene.add(labelProbeLuz);
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -643,11 +664,10 @@
     const γ = Lorentz.gamma(β);
     const vWagon = β * SPEED_C;
 
-    // Tiempos físicos máximos según el sistema de referencia activo
-    // En S: el experimento dura hasta t_B = k * T_EMIT (con margen para ver el resultado)
-    const maxSimTimeS  = Math.max(k * 1.25, 2.4);
-    // En S': ambos impactos ocurren a t' = T_EMIT = 1.00 s (margen hasta 1.30 s)
-    const maxSimTimeSp = 1.30;
+    // Tiempos físicos máximos según el modo y sistema de referencia activo
+    // En Modo 1 (K): hasta t_Q = k * T_EMIT con margen; en Modo 2 (Sonda): 1.60 s para encuadre nítido de las 3 trayectorias
+    const maxSimTimeS  = (state.expMode === 'probe') ? 1.60 : Math.max(k * 1.25, 2.4);
+    const maxSimTimeSp = (state.expMode === 'probe') ? 1.60 : 1.30;
 
     const isSystemS = (state.camMode === 's');
     const simTime   = isSystemS
@@ -691,11 +711,17 @@
 
     // ── 1. MODO DESTELLO DE LUZ (Simultaneidad) ───────────
     if (state.expMode === 'flash') {
+      if (labelDetA) labelDetA.visible = true;
+      if (labelDetB) labelDetB.visible = true;
       if (probeMesh) probeMesh.visible = false;
       if (probeLaser) probeLaser.visible = false;
       if (galileoGhostMesh) galileoGhostMesh.visible = false;
+      if (galileoLaser) galileoLaser.visible = false;
       if (refLightMesh) refLightMesh.visible = false;
       if (refLightBeam) refLightBeam.visible = false;
+      if (labelProbeEin) labelProbeEin.visible = false;
+      if (labelProbeGal) labelProbeGal.visible = false;
+      if (labelProbeLuz) labelProbeLuz.visible = false;
 
       // Destello de la bombilla central
       if (bulbMesh && bulbLight) {
@@ -821,6 +847,8 @@
 
     // ── 2. MODO DISPARAR SONDA (Composición de velocidades) ─
     } else if (state.expMode === 'probe') {
+      if (labelDetA) labelDetA.visible = false;
+      if (labelDetB) labelDetB.visible = false;
       pulseLeftMesh.visible = pulseRightMesh.visible = false;
       laserBeamLeft.visible = laserBeamRight.visible = false;
       if (bulbLight) bulbLight.intensity = 0;
@@ -839,17 +867,24 @@
       // Predicción clásica de Galileo: u_gal = u' + v
       const uGalileo = uPrime + v;
 
-      const yProbe = Y_BEAM;
+      // 3 carriles despejados y claramente separados (sin chocar con el techo del vagón en y=2.9)
+      const yGalileo = 3.65; // arriba del techo del vagón (100% despejado)
+      const yEin     = Y_BEAM; // 2.15 (centro del vagón)
+      const yLight   = 1.25;   // carril inferior de referencia a rapidez c
 
       if (hasEmitted) {
-        // Pulso de luz de referencia a rapidez c (siempre en yProbe - 0.45)
+        // Pulso de luz de referencia a rapidez c
         const refLightDist = simTime * SPEED_C;
         if (refLightMesh && refLightBeam) {
           refLightMesh.visible = true;
-          refLightMesh.position.set(refLightDist, yProbe - 0.45, 0);
+          refLightMesh.position.set(refLightDist, yLight, 0);
           refLightBeam.visible = (refLightDist > 0.01);
-          refLightBeam.position.set(refLightDist / 2, yProbe - 0.45, 0);
+          refLightBeam.position.set(refLightDist / 2, yLight, 0);
           refLightBeam.scale.set(Math.max(refLightDist, 0.001), 1, 1);
+          if (labelProbeLuz) {
+            labelProbeLuz.visible = true;
+            labelProbeLuz.position.set(refLightDist + 0.4, yLight - 0.55, 0);
+          }
         }
 
         if (!isSystemS) {
@@ -857,33 +892,59 @@
           const probeDistSp = simTime * uPrime * SPEED_C;
 
           probeMesh.visible = true;
-          probeMesh.position.set(probeDistSp, yProbe, 0);
+          probeMesh.position.set(probeDistSp, yEin, 0);
 
           probeLaser.visible = (probeDistSp > 0.01);
-          probeLaser.position.set(probeDistSp / 2, yProbe, 0);
+          probeLaser.position.set(probeDistSp / 2, yEin, 0);
           probeLaser.scale.set(Math.max(probeDistSp, 0.001), 1, 1);
 
+          if (labelProbeEin) {
+            labelProbeEin.visible = true;
+            labelProbeEin.position.set(probeDistSp + 0.4, yEin + 0.65, 0);
+          }
           galileoGhostMesh.visible = false;
+          if (galileoLaser) galileoLaser.visible = false;
+          if (labelProbeGal) labelProbeGal.visible = false;
         } else {
-          // En K (Andén): la sonda avanza desde x = 0 a rapidez uLorentz·c
+          // En K (Andén): Einstein avanza a uLorentz·c y Galileo a (u' + v)·c
           const probeDistS = simTime * uLorentz * SPEED_C;
 
           probeMesh.visible = true;
-          probeMesh.position.set(probeDistS, yProbe, 0);
+          probeMesh.position.set(probeDistS, yEin, 0);
 
           probeLaser.visible = (probeDistS > 0.01);
-          probeLaser.position.set(probeDistS / 2, yProbe, 0);
+          probeLaser.position.set(probeDistS / 2, yEin, 0);
           probeLaser.scale.set(Math.max(probeDistS, 0.001), 1, 1);
 
-          // Marcador fantasma Galileo (u' + v > c)
+          if (labelProbeEin) {
+            labelProbeEin.visible = true;
+            labelProbeEin.position.set(probeDistS + 0.4, yEin + 0.6, 0);
+          }
+
+          // Marcador clásico de Galileo (u' + v) con estela roja y etiqueta visible
           const galileoDist = simTime * uGalileo * SPEED_C;
-          galileoGhostMesh.visible = (uGalileo > uLorentz + 0.01);
-          galileoGhostMesh.position.set(galileoDist, yProbe + 0.55, 0);
+          const showGal = (uGalileo > uLorentz + 0.002);
+          galileoGhostMesh.visible = showGal;
+          galileoGhostMesh.position.set(galileoDist, yGalileo, 0);
+
+          if (galileoLaser) {
+            galileoLaser.visible = showGal && (galileoDist > 0.01);
+            galileoLaser.position.set(galileoDist / 2, yGalileo, 0);
+            galileoLaser.scale.set(Math.max(galileoDist, 0.001), 1, 1);
+          }
+          if (labelProbeGal) {
+            labelProbeGal.visible = showGal;
+            labelProbeGal.position.set(galileoDist + 0.4, yGalileo + 0.72, 0);
+          }
         }
       } else {
         probeMesh.visible = probeLaser.visible = galileoGhostMesh.visible = false;
+        if (galileoLaser) galileoLaser.visible = false;
         if (refLightMesh) refLightMesh.visible = false;
         if (refLightBeam) refLightBeam.visible = false;
+        if (labelProbeEin) labelProbeEin.visible = false;
+        if (labelProbeGal) labelProbeGal.visible = false;
+        if (labelProbeLuz) labelProbeLuz.visible = false;
       }
     }
   }
@@ -906,14 +967,23 @@
         ? '🖱 Arrastra para rotar 360° · El vagón pasa contraído a +βc · Los impactos NO son simultáneos (t_P < t_Q)'
         : '🖱 Arrastra para rotar 360° · Cono verde (Einstein u < c) vs Luz (c) vs Cono rojo (Galileo u > c)';
 
-      // Ajuste de encuadre según β para mantener el recorrido completo visible incluso a 0.95c
-      const kCam = bondik(state.beta);
-      const span = Math.min(Math.max(kCam * 4.5, 6), 24);
-      if (controls) {
-        controls.enabled = true;
-        controls.target.set(span * 0.75, 1.6, 0);
+      // Ajuste de encuadre según modo y β para mantener todo el recorrido visible
+      if (state.expMode === 'probe') {
+        const reach = Math.max((state.probeU + state.beta) * SPEED_C * 1.60, 10);
+        if (controls) {
+          controls.enabled = true;
+          controls.target.set(reach * 0.48, 2.2, 0);
+        }
+        camera.position.set(reach * 0.52, 6.5, Math.max(18, reach * 1.15));
+      } else {
+        const kCam = bondik(state.beta);
+        const xMax = Math.max(kCam * L0, 10);
+        if (controls) {
+          controls.enabled = true;
+          controls.target.set(xMax * 0.45, 1.8, 0);
+        }
+        camera.position.set(xMax * 0.50 + 2, 6.5 + xMax * 0.14, Math.max(18, xMax * 1.05));
       }
-      camera.position.set(span * 0.9 + 6, 8 + span * 0.35, 18 + span * 0.95);
     } else if (mode === 'sp') {
       hudCamIcon.textContent = '🚀';
       hudCamName.textContent = 'Sistema K\': Vagón en reposo co-móvil (Reloj propio de cabina: t\')';
@@ -921,7 +991,7 @@
       hudCamLabel.style.color = 'var(--color-accent-2)';
       hudHint.textContent = (state.expMode === 'flash')
         ? '🖱 Arrastra para rotar 360° · El andén retrocede a -βc · Los dos pulsos recorren L₀ e impactan A LA VEZ (t\' = 1.00s)'
-        : '🖱 Arrastra para rotar 360° · Cabina en reposo · La sonda avanza a rapidez propia u\' respecto al pasajero';
+        : '🖱 En K\' (cabina en reposo) Galileo y Einstein coinciden en u\' · Cambia a Sistema K (Andén) para ver Galileo (u\'+v) vs Einstein';
       if (controls) {
         controls.enabled = true;
         controls.target.set(0, 1.8, 0);
@@ -930,9 +1000,13 @@
     }
 
     if (hudLegend) {
-      hudLegend.innerHTML = (state.expMode === 'flash')
-        ? '<span><strong style="color:#fde047;">●</strong> Luz (c)</span><span><strong style="color:#34d399;">●</strong> Evento P (Det. A)</span><span><strong style="color:#fbbf24;">●</strong> Evento Q (Det. B)</span>'
-        : '<span><strong style="color:#34d399;">▶</strong> Einstein (u &lt; c)</span><span><strong style="color:#fde047;">●</strong> Referencia luz (c)</span><span><strong style="color:#f43f5e;">▷</strong> Galileo (u\'+v)</span>';
+      if (state.expMode === 'flash') {
+        hudLegend.innerHTML = '<span><strong style="color:#fde047;">●</strong> Luz (c)</span><span><strong style="color:#34d399;">●</strong> Evento P (Det. A)</span><span><strong style="color:#fbbf24;">●</strong> Evento Q (Det. B)</span>';
+      } else if (mode === 'sp') {
+        hudLegend.innerHTML = '<span><strong style="color:#34d399;">▶</strong> Sonda en K\' (u\', Galileo = Einstein)</span><span><strong style="color:#fde047;">●</strong> Luz (c)</span>';
+      } else {
+        hudLegend.innerHTML = '<span><strong style="color:#34d399;">▶</strong> Einstein (u &lt; c)</span><span><strong style="color:#fde047;">●</strong> Referencia luz (c)</span><span><strong style="color:#f43f5e;">▶</strong> Galileo (u\'+v)</span>';
+      }
     }
 
     updatePhysics();
@@ -941,6 +1015,9 @@
 
   function setExperimentMode(exp) {
     state.expMode = exp;
+    state.running = false;
+    state.paused  = false;
+    state.timeReal = 0;
 
     if (btnExpFlash) btnExpFlash.classList.toggle('active-exp', exp === 'flash');
     if (btnExpProbe) btnExpProbe.classList.toggle('active-exp', exp === 'probe');
@@ -955,10 +1032,15 @@
     if (secFlash) secFlash.style.display = (exp === 'flash') ? 'block' : 'none';
     if (secProbe) secProbe.style.display = (exp === 'probe') ? 'block' : 'none';
 
+    btnPlay.disabled  = false;
+    btnPause.disabled = true;
+    btnPause.innerHTML = '<span class="btn-icon">⏸</span> Pausar';
     if (exp === 'flash') {
       btnPlay.innerHTML = '<span class="btn-icon">▶</span> Emitir flash';
     } else {
       btnPlay.innerHTML = '<span class="btn-icon">▶</span> Disparar sonda';
+      // En modo composición, mostrar por defecto desde K (Andén) donde se comparan Galileo vs. Einstein vs. Luz
+      state.camMode = 's';
     }
 
     setCameraMode(state.camMode);
@@ -1014,9 +1096,12 @@
         return;
       }
 
-      // Lecturas para S' (Vagón):
-      // Si la simulación está en S', simTime es t'. Si está en S, t' = t / γ
-      const tPrimeActual = isSystemS ? (simTime / γ) : simTime;
+      // Progreso normalizado de la animación (0..1) para que ambas tarjetas (K' y K)
+      // completen correctamente sus eventos al final del vuelo sin importar la cámara activa
+      const prog = state.timeReal / SECONDS_REAL;
+
+      // Lecturas para K' (Vagón): t' recorre 0 .. maxSimTimeSp (impacto simultáneo en t' = 1.00 s)
+      const tPrimeActual = prog * maxSimTimeSp;
       const isHitSp = tPrimeActual >= T_EMIT;
 
       obsSpA.textContent  = isHitSp ? `${tImpactSpA.toFixed(2)} s (x' = -${L0_PHYS.toFixed(2)} s-luz)` : `en vuelo (t' = ${tPrimeActual.toFixed(2)} s)`;
@@ -1037,9 +1122,8 @@
         badgeSp.textContent = 'En vuelo...';
       }
 
-      // Lecturas para S (Andén):
-      // Si la simulación está en S, simTime es t. Si está en S', t_aprox = t' * γ
-      const tSActual = isSystemS ? simTime : (simTime * γ);
+      // Lecturas para K (Andén): t recorre 0 .. maxSimTimeS (evento P en 1/k y evento Q en k)
+      const tSActual = prog * maxSimTimeS;
       const isHitSA = tSActual >= tImpactSA;
       const isHitSB = tSActual >= tImpactSB;
 

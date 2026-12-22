@@ -1,20 +1,27 @@
 # Guion de Video (~7 Minutos) — Evaluación 1: Relatividad Especial
 
 **Curso:** Física Moderna — Módulo 03: Relatividad Especial  
-**Duración estimada:** ~7 minutos (a ritmo natural de 130–140 palabras por minuto; máximo permitido: 10 min)  
-**Soporte visual:** Laboratorio Interactivo de Relatividad Especial (`index.html` y Paneles A, B, C y D)
+**Duración estimada:** ~7 minutos (a ritmo natural de 130–140 palabras por minuto; **máximo permitido en `EV01.pdf`: 10 min**)  
+**Soporte visual:** Laboratorio Interactivo de Relatividad Especial (`index.html` y Paneles A, B, C y D)  
+**Entrega (`EV01.pdf`):** Subir el video a **OneDrive** y compartir el enlace en **Canvas** con **permiso de lectura**.
+
+> ### 🎯 Qué evalúa la Rúbrica `EV01.pdf` (4 criterios × 4 pts = 16 pts)
+> 1. **Dominio de Contenido y Rigor Científico (4 pts):** Precisión conceptual y lenguaje físico fluido al explicar qué es la TER, sus 2 postulados, sus consecuencias y su impacto.
+> 2. **Contextualización Histórica y Epistemológica (4 pts):** Presentar el problema como una **crisis del paradigma clásico** (Galileo/Newton vs. Maxwell, éter, Michelson–Morley 1887) y valorar su impacto en la ciencia.
+> 3. **Capacidad de Síntesis y Estructura (4 pts):** Discurso fluido, lógico y conectado dentro del límite de 10 min, con **introducción, desarrollo y conclusión claros** (sin apurarse al cierre).
+> 4. **Recursos Didácticos y Explicación Propia (4 pts):** **No memorizar ni leer mecánicamente**; explicar con palabras propias usando analogías efectivas apoyadas en las simulaciones en vivo.
 
 ---
 
-## Estructura General de Tiempos
+## Estructura General de Tiempos y Cobertura de Rúbrica
 
-| Bloque | Tiempo | Tema Central y Criterio de Evaluación | Panel en Pantalla |
-| :--- | :---: | :--- | :--- |
-| **1. Introducción y Contexto Histórico** | `0:00 – 1:15` | ¿Qué es la TER? Crisis clásica (Galileo/Newton vs. Maxwell, Michelson-Morley 1887) y los 2 Postulados. | `index.html` → **Panel A** (Inicio) |
-| **2. Simultaneidad y Adición de Velocidades** | `1:15 – 2:45` | Experimento mental del vagón en 3D: simultaneidad relativa y composición de velocidades ($u < c$). | **Panel A** (Visor 3D y Arena Comparativa) |
-| **3. Álgebra de Lorentz, Minkowski y $\Delta s^2$** | `2:45 – 4:00` | Transformaciones de Lorentz, factor $k$ de Bondi, intervalo invariante $\Delta s^2$ y Cono de Luz (causalidad). | **Panel B** (Tab B.1) → **Panel C** (Tab C.2) |
-| **4. Dilatación, Contracción y Evidencia Real** | `4:00 – 5:45` | Reloj de luz ($\Delta t = \gamma \Delta t_0$), contracción ($L = L_0/\gamma$) y las 4 pruebas experimentales (Doppler transversal 1938, Hafele-Keating, muones, CERN y GPS). | **Panel D** (Reloj de luz, Escáner y Evidencia) |
-| **5. Impacto en la Física y Conclusión** | `5:45 – 7:00` | Dinámica relativista ($p=\gamma mv$), equivalencia masa-energía ($E_0=mc^2$), fisión/fusión nuclear, espacio-tiempo 4D, Relatividad General y antimateria (Dirac). | **Panel D** (Calculadora $E=\gamma mc^2$ e Impacto) |
+| Bloque | Tiempo | Tema Central | Criterios `EV01.pdf` que asegura | Panel en Pantalla |
+| :--- | :---: | :--- | :--- | :--- |
+| **1. Introducción y Crisis Clásica** | `0:00 – 1:15` | ¿Qué es la TER? Crisis clásica (Galileo/Newton vs. Maxwell, Michelson–Morley 1887) y los 2 Postulados. | **C2** (Crisis paradigma) · **C1** (Postulados) · **C3** (Introducción) | `index.html` → **Panel A** (Inicio) |
+| **2. Simultaneidad y Velocidades 3D** | `1:15 – 2:45` | Vagón de Einstein 3D: simultaneidad relativa ($t_P < t_Q$ en $K$ vs. $t'_P = t'_Q$ en $K'$) y composición de velocidades (Galileo vs. Luz vs. Einstein). | **C1** (Rigor) · **C4** (Analogía 3D en vivo) | **Panel A** (Modo 1 y Modo 2 en 3D) |
+| **3. Lorentz, Minkowski y $\Delta s^2$** | `2:45 – 4:00` | Transformaciones de Lorentz, factor $k$ de Bondi, intervalo invariante $\Delta s^2 = -5$ y Cono de Luz (causalidad). | **C1** (Álgebra + causalidad) · **C3** (Transición lógica) · **C4** (Interactividad) | **Panel B** (Tab B.1) → **Panel C** (Tab C.2) |
+| **4. Dilatación, Contracción y Evidencia** | `4:00 – 5:45` | Reloj de luz ($\Delta t = \gamma \Delta t_0$), contracción ($L = L_0/\gamma$) y las 4 pruebas experimentales (Doppler transversal 1938, Hafele–Keating/Chou, muones cósmicos/CERN y GPS). | **C1** (Consecuencias + evidencia real) · **C4** (Reloj de luz y escáner) | **Panel D** (Tabs D.1 y D.2) |
+| **5. Impacto en la Física y Conclusión** | `5:45 – 7:00` | Dinámica relativista ($p=\gamma mv$, $E=\gamma mc^2$), $E_0=mc^2$, fisión/fusión nuclear, espacio-tiempo 4D, Relatividad General (1915–1916) y antimateria (Dirac 1928). | **C2** (Impacto en la ciencia) · **C3** (Cierre claro) · **C1** (Dinámica) | **Panel D** (Tab D.3: Gráfica e Impacto) |
 
 ---
 
@@ -23,6 +30,7 @@
 ---
 
 ### ⏱️ BLOQUE 1 (0:00 – 1:15) | Introducción, Crisis Clásica y los Dos Postulados
+> **🎯 Foco Rúbrica `EV01`:** **Criterio 2 (Contextualización Histórica)** — presenta el origen de la TER como una *crisis del paradigma clásico*, no como datos aislados; **Criterio 1** — enuncia con precisión los dos postulados.
 
 * **🖥️ Acción en pantalla:**
   1. Inicia en `index.html` mostrando los 4 paneles disponibles del Laboratorio.
@@ -45,12 +53,13 @@
 ---
 
 ### ⏱️ BLOQUE 2 (1:15 – 2:45) | Simultaneidad Relativa y Composición de Velocidades
+> **🎯 Foco Rúbrica `EV01`:** **Criterio 4 (Recursos Didácticos)** — usa la simulación 3D interactiva para explicar con palabras propias por qué falla el sentido común clásico; **Criterio 1** — rigor en $t_P < t_Q$ y $u < c$.
 
 * **🖥️ Acción en pantalla:**
   1. Baja al visor 3D **"El Vagón de Einstein"** en el **Panel A**.
-  2. Con **"💡 1. Destello de Luz"** seleccionado, elige **"Sistema K' (Vagón)"** y pulsa **"▶ Emitir flash"** (muestra que llegan juntos a $1.00\text{ s}$).
-  3. Cambia a **"Sistema K (Andén 3D)"** y pulsa **"▶ Emitir flash"** (muestra que llega primero al detector trasero A en $0.50\text{ s}$ y luego al delantero B en $2.00\text{ s}$).
-  4. Cambia al modo **"🚀 2. Disparar Sonda u'"**, pulsa **"▶ Emitir flash"** y baja un poco a la **Arena Comparativa** mostrando la diferencia entre Galileo (rojo, $1.10c$) y Lorentz (verde, $0.8462c$).
+  2. Con **"💡 1. Destello de Luz"** seleccionado, elige **"Sistema K' (Vagón)"** y pulsa **"▶ Emitir flash"** (muestra el reloj HUD y que los detectores `A (P)` y `B (Q)` se impactan juntos en $t' = 1.00\text{ s}$, $x' = \pm 1.00\text{ s-luz}$).
+  3. Cambia a **"Sistema K (Andén 3D)"** y pulsa **"▶ Emitir flash"** (muestra que el evento $P$ ocurre primero en el detector trasero en $t_P = 0.50\text{ s}$ y el evento $Q$ después en el delantero en $t_Q = 2.00\text{ s}$, con postes `O`, `P`, `Q` en el andén).
+  4. Cambia al modo **"🚀 2. Disparar Sonda u'"** (pasa automáticamente a `Sistema K` para comparar), pulsa **"▶ Disparar sonda"** para ver los **3 carriles en paralelo** (arriba cono rojo de **Galileo** $1.10c$ adelantando a la luz, abajo esfera amarilla de **Luz** $c$, al centro cono verde de **Einstein** $0.8462c$ detrás de la luz) y baja un poco a la **Arena Comparativa**. *(Nota: si el espectador preguntara por $K'$, en la cabina en reposo Galileo y Einstein coinciden en $u'$.)*
 
 * **🗣️ Guion hablado:**
   > «Aceptar que la velocidad de la luz es siempre la misma tiene consecuencias inmediatas que vemos en esta simulación 3D del vagón de Einstein, moviéndose al 60% de la velocidad de la luz ($\beta = 0.60$).
@@ -64,11 +73,12 @@
 ---
 
 ### ⏱️ BLOQUE 3 (2:45 – 4:00) | Transformaciones de Lorentz, Diagrama de Minkowski e Invariante $\Delta s^2$
+> **🎯 Foco Rúbrica `EV01`:** **Criterio 1 (Rigor Científico)** — conecta álgebra (Lorentz/Bondi) con geometría (Minkowski, cono de luz a $45^\circ$ y causalidad); **Criterio 3 (Síntesis)** — transición fluida entre Panel B y Panel C.
 
 * **🖥️ Acción en pantalla:**
   1. Haz clic hacia el **Panel B — Transformaciones de Lorentz**.
-  2. En la pestaña **B.1 · Coordenadas**, mueve el slider superior de $\beta$ y señala la tabla de la derecha (mostrando cómo cambian $\gamma, k, x', t'$ mientras que $\Delta s^2 = -5$ no cambia).
-  3. Haz clic hacia el **Panel C — Diagrama de Minkowski** y selecciona la pestaña **C.2 · Cono de luz y causalidad**.
+  2. En la pestaña **B.1 · Coordenadas**, mueve el slider superior de $\beta$ y señala la tabla de la derecha (mostrando cómo cambian $\gamma, k, x', t'$ mientras el cono de luz a $45^\circ$ y el intervalo $\Delta s^2 = -5$ permanecen invariantes).
+  3. Haz clic hacia el **Panel C — Diagrama de Minkowski** y selecciona la pestaña **C.2 · Cono de Luz** (arrastra el evento `B` dentro y fuera del cono de `A` para mostrar cómo cambia el tipo causal pero nunca al variar $\beta$).
 
 * **🗣️ Guion hablado:**
   > «¿Cuál es la regla matemática exacta que conecta las medidas de distintos observadores? Son las **Transformaciones de Lorentz**, que vemos aquí en el Panel B.
@@ -82,6 +92,7 @@
 ---
 
 ### ⏱️ BLOQUE 4 (4:00 – 5:45) | Dilatación del Tiempo, Contracción de Longitud y Evidencia Experimental
+> **🎯 Foco Rúbrica `EV01`:** **Criterio 1 y 4** — deduce con el reloj de luz (Pitágoras) y respalda la teoría con las **4 pruebas experimentales reales** (Doppler transversal, relojes atómicos/ópticos, muones cósmicos/CERN y GPS).
 
 * **🖥️ Acción en pantalla:**
   1. Pasa al **Panel D — Dilatación, Contracción, Evidencia e Impacto**.
@@ -104,10 +115,11 @@
 ---
 
 ### ⏱️ BLOQUE 5 (5:45 – 7:00) | Impacto en la Física General y Conclusión
+> **🎯 Foco Rúbrica `EV01`:** **Criterio 2 (Valor histórico e impacto en la ciencia)** y **Criterio 3 (Conclusión clara sin apuro)**.
 
 * **🖥️ Acción en pantalla:**
   1. En el mismo **Panel D**, cambia a la pestaña **D.3 · Dinámica y E = mc²**.
-  2. Selecciona distintas partículas (`⚡ Electrón`, `🧲 Muón`, `⚖️ 1 gramo de materia`, `☢️ Fisión ²³⁵U`), mueve el slider $\beta$ hacia $0.99$ para ver cómo la curva verde $E = \gamma mc^2$ diverge hacia el infinito en el muro $v = c$, y muestra la tabla inferior de las 4 Áreas de Impacto.
+  2. Selecciona distintas partículas (`⚡ Electrón`, `🧲 Muón`, `⚖️ 1 gramo de materia`, `☢️ Defecto Δm Fisión ²³⁵U`), mueve el slider $\beta$ hacia $0.99$ para ver cómo la curva verde $E = \gamma mc^2$ diverge hacia el infinito en el muro $v = c$ (y cómo $E^2 - (pc)^2 = E_0^2$ se mantiene invariante), y muestra las 4 tarjetas inferiores de **Impacto en la Física General**.
 
 * **🗣️ Guion hablado:**
   > «Finalmente, ¿cuál fue el impacto de la Relatividad Especial en la física en general? Podemos resumirlo en cuatro grandes revoluciones:
@@ -118,3 +130,12 @@
   > 4. **Mecánica cuántica relativista y antimateria (1928):** Cuando Paul Dirac combinó la Relatividad Especial con la mecánica cuántica, explicó el espín del electrón y predijo la existencia de la **antimateria** (el positrón), pilar de la física de partículas moderna y de tecnologías médicas como la tomografía PET.
   >
   > En conclusión, la Relatividad Especial nació para resolver un conflicto entre la mecánica y la luz, y terminó transformando para siempre nuestra comprensión del tiempo, el espacio, la energía y el universo. ¡Muchas gracias!»
+
+---
+
+## Checklist Final de Entrega (`EV01.pdf`)
+
+- [ ] **Duración $\le 10$ minutos** (este guion dura ~7 min, dejando margen cómodo sin apurar la conclusión).
+- [ ] **Explicación propia (Criterio 4):** Usar el guion como mapa mental, **sin leer textualmente**; mover sliders y botones en vivo mientras se explica.
+- [ ] **Cobertura completa (Criterios 1 y 2):** Crisis clásica + 2 postulados + consecuencias (simultaneidad, velocidades, $\Delta s^2$/causalidad, dilatación, contracción, $E=mc^2$) + 4 pruebas experimentales + impacto en la física moderna.
+- [ ] **Entrega:** Subir el video a **OneDrive** y pegar el link en **Canvas** verificando **permiso de lectura**.

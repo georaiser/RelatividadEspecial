@@ -41,7 +41,7 @@
     muon:     { name: 'Muón (μ⁻)',            e0: 105.66,    unit: 'MeV', dec: 2, sci: false },
     proton:   { name: 'Protón (p⁺)',          e0: 938.27,    unit: 'MeV', dec: 2, sci: false },
     gram:     { name: '1 g de materia',       e0: 8.9876e13, unit: 'J',   dec: 2, sci: true  },
-    u235:     { name: 'Fisión ²³⁵U (Δm·c²)',  e0: 202.50,    unit: 'MeV', dec: 2, sci: false },
+    u235:     { name: 'Defecto Δm Fisión ²³⁵U (≈0.217 u)', e0: 202.50, unit: 'MeV', dec: 2, sci: false },
   };
 
   /* ══════════════════════════════════════════════════════════
@@ -287,7 +287,7 @@
         m3Data.textContent = `Δx = ${fx(hKm, 1)} km · cΔt = ${fx(cdt, 3)} km · Δt = ${fx(dtEarth, 2)} μs`;
         m3V1.textContent   = `γ = ${fx(γ, 3)} → Δt' = ${fx(dtp1, 3)} μs`;
         m3V2.textContent   = `Δs² = ${fmtDs} km² → cΔt' = ${fx(cdtp, 3)} km → Δt' = ${fx(dtp2, 3)} μs`;
-        m3V3.textContent   = `K = ${fx(K, 3)} → γ = ${fx(gK, 3)} → Δt' = ${fx(dtp3, 3)} μs`;
+        m3V3.textContent   = `k = ${fx(K, 3)} → γ = ${fx(gK, 3)} → Δt' = ${fx(dtp3, 3)} μs`;
 
         const ok = Math.abs(dtp1 - dtp2) < 1e-6 * Math.max(1, dtp1) &&
                    Math.abs(dtp1 - dtp3) < 1e-6 * Math.max(1, dtp1);
@@ -316,7 +316,7 @@
     if (resEk)     resEk.textContent     = fmt(K);
     if (resEkClas) resEkClas.textContent = fmt(Kclas);
     if (resEtot)   resEtot.textContent   = fmt(Etot);
-    if (resMom)    resMom.textContent    = `${fmt(pc).replace(' ' + pObj.unit, '')} ${pObj.unit}/c`;
+    if (resMom)    resMom.textContent    = fmt(pc);
     if (resInvE)   resInvE.textContent   = `${fmt(invE)} ✓`;
 
     if (d3Verdict) {
@@ -832,8 +832,8 @@
     const plotW = Math.max(100, W - padL - padR);
     const plotH = Math.max(100, H - padT - padB);
 
-    // Escala vertical dinámica: muestra hasta γ = 6 (o se adapta suavemente si β es muy alto)
-    const maxY = Math.min(30, Math.max(6, Math.ceil(γ * 1.18)));
+    // Escala vertical dinámica: muestra hasta γ = 6 (o se adapta suavemente hasta γ ≈ 35 en β=0.9995)
+    const maxY = Math.min(36, Math.max(6, Math.ceil(γ * 1.15)));
     const xOfBeta  = (b) => padL + Math.min(1, Math.max(0, b)) * plotW;
     const yOfGamma = (g) => padT + plotH - (Math.min(maxY, Math.max(0, g)) / maxY) * plotH;
 
@@ -937,8 +937,8 @@
     energyCtx.strokeStyle = COL.green;
     energyCtx.lineWidth = 2.6;
     energyCtx.beginPath();
-    for (let i = 0; i <= 350; i++) {
-      const b = (i / 350) * 0.9992;
+    for (let i = 0; i <= 400; i++) {
+      const b = (i / 400) * 0.9996;
       const g = 1 / Math.sqrt(1 - b * b);
       const x = xOfBeta(b);
       const y = yOfGamma(g);

@@ -90,11 +90,11 @@ Un vagón de longitud propia $d_0 = 2L_0$ viaja a velocidad $v = \beta c$ respec
 | **$P$** | Impacto trasero (Det. A) | $\left(\frac{d_0}{2},\, -\frac{d_0}{2}\right)$ | $\left(\frac{\gamma d_0}{2}(1-\beta),\, -\frac{\gamma d_0}{2}(1-\beta)\right)$ | $t_P = \dfrac{L_0/c}{k}$ |
 | **$Q$** | Impacto delantero (Det. B) | $\left(\frac{d_0}{2},\, +\frac{d_0}{2}\right)$ | $\left(\frac{\gamma d_0}{2}(1+\beta),\, +\frac{\gamma d_0}{2}(1+\beta)\right)$ | $t_Q = \left(\dfrac{L_0}{c}\right) k$ |
 
-- **En $K'$:** $\Delta t'_{PQ} = 0$ (eventos simultáneos; en la simulación 3D, $t'_P = t'_Q = 1.00\text{ s}$).
+- **En $K'$:** $\Delta t'_{PQ} = 0$ (eventos simultáneos; en la simulación 3D con $L_0 = 1.00\text{ s-luz}$, $t'_P = t'_Q = 1.00\text{ s}$ y $x'_P = -1.00\text{ s-luz}$, $x'_Q = +1.00\text{ s-luz}$).
 - **En $K$:** El detector trasero avanza hacia el pulso y el delantero se aleja, generando un desfase temporal:
   $$\Delta t_{PQ} = t_Q - t_P = \frac{1}{c}\gamma\beta d_0 = \gamma \frac{v\,d_0}{c^2} > 0$$
-  Para $\beta = 0.60$ ($\gamma = 1.25$, $k = 2.00$): $t_P = 0.50\text{ s}$, $t_Q = 2.00\text{ s}$ y $\Delta t_{PQ} = 1.50\text{ s}$.
-- **Medir vs. Ver (Contracción de Lorentz vs. Efecto Terrell–Penrose):** El visor 3D muestra las *coordenadas simultáneas* en $K$ (el vagón contraído $L = L_0/\gamma$), que son físicamente necesarias para que el desfase resulte proporcional a $\gamma$ y no a $\gamma^2$. Una cámara fotográfica real, debido al tiempo de vuelo de los fotones hacia la lente, vería el objeto *rotado* un ángulo $\theta = \arcsin(\beta)$ (Terrell–Penrose, 1959).
+  Para $\beta = 0.60$ ($\gamma = 1.25$, $k = 2.00$): $t_P = 0.50\text{ s}$ ($x_P = -0.50\text{ s-luz}$), $t_Q = 2.00\text{ s}$ ($x_Q = +2.00\text{ s-luz}$) y $\Delta t_{PQ} = 1.50\text{ s}$.
+- **Medir vs. Ver (Contracción de Lorentz vs. Efecto Terrell–Penrose):** El visor 3D muestra las *coordenadas simultáneas* en $K$ (el vagón contraído $L = L_0/\gamma$), que son físicamente necesarias para que el desfase resulte proporcional a $\gamma$ y no a $\gamma^2$. Una cámara fotográfica real, debido al tiempo de vuelo de los fotones hacia la lente, vería un objeto compacto a distancia *ópticamente rotado en 3D* (Terrell–Penrose, 1959).
 
 ### 2.4 Ley relativista de composición de velocidades (`RE.pdf`, diaps. 42–44; Panel A Modo 2)
 
@@ -107,9 +107,10 @@ $$u = \frac{u' + v}{1 + \dfrac{u' v}{c^2}} \qquad \left(\text{inversa: } u' = \f
   1. *Invarianza de $c$:* Si $u' = c$, entonces $u = (c + v)/(1 + v/c) = c$.
   2. *Límite sublumínico:* Si $|u'| < c$ y $|v| < c$, entonces estrictamente $|u| < c$.
   3. *Principio de correspondencia:* Si $u', v \ll c$, se recupera Galileo $u \approx u' + v$.
-- **Ejemplo del Panel A ($\beta = 0.60$, $u' = 0.50c$):**
-  - Galileo: $u = 0.50c + 0.60c = 1.1000c > c$ (viola el límite causal).
-  - Einstein/Lorentz: $u = \frac{1.10c}{1 + 0.30} = 0.8462c < c$.
+- **Ejemplo del Panel A en $K$ ($\beta = 0.60$, $u' = 0.50c$):**
+  - Galileo (cono rojo superior): $u = 0.50c + 0.60c = 1.1000c > c$ (adelanta al pulso amarillo de luz de referencia $c$ y viola el límite causal).
+  - Einstein/Lorentz (cono verde central): $u = \frac{1.10c}{1 + 0.30} = 0.8462c < c$ (permanece siempre detrás del pulso de luz).
+  - *Nota sobre $K'$ (cabina en reposo):* Dentro del vagón, $u'$ es el dato propio medido respecto a la cabina, por lo que en $K'$ Galileo y Einstein coinciden en $u'$; la divergencia entre ambos surge al transformar la velocidad al andén $K$.
 
 ### 2.5 Síntesis: Relativo vs. Invariante
 
@@ -144,9 +145,9 @@ Resolviendo el sistema lineal se obtienen los **Boosts de Lorentz** (en direcci�
 | **Inversa ($K' \to K$)** | $x = \gamma(x' + vt'), \quad t = \gamma\left(t' + \dfrac{vx'}{c^2}\right)$ | $x = \gamma(x' + \beta t'), \quad t = \gamma(t' + \beta x')$ |
 
 - **Límite clásico:** Cuando $c \to \infty$ (o $\beta \ll 1$), $\gamma \to 1$ y $vx/c^2 \to 0$, recuperando $x' = x - vt$ y $t' = t$.
-- **Ejemplo inicial en Tab B.1:** Evento $E = (x, t) = (3, 2)$ con $\beta = 0.60$ ($\gamma = 1.25$, $k = 2.00$):
-  $$x' = 1.25(3 - 0.6 \times 2) = 2.25, \qquad t' = 1.25(2 - 0.6 \times 3) = 0.25$$
-  $$\Delta s^2 = 2^2 - 3^2 = -5 = (0.25)^2 - (2.25)^2 = \Delta s'^2$$
+- **Ejemplos clave en Panel B (escala 1:1 con cono de luz a $45^\circ$):**
+  - **Tab B.1:** Evento $E = (x, t) = (3, 2)$ con $\beta = 0.60$ ($\gamma = 1.25$, $k = 2.00$): $x' = 2.25$, $t' = 0.25$ y $\Delta s^2 = 2^2 - 3^2 = -5 = (0.25)^2 - (2.25)^2 = \Delta s'^2$.
+  - **Tabs B.2 y B.3:** Preset *Temporal* $A=(0,0), B=(2,4) \implies \Delta s^2 = 4^2 - 2^2 = +12 > 0$; preset *Espacial puro* $A=(-2,0), B=(2,0) \implies \Delta s^2 = -16 < 0$.
 
 ### 3.2 Simultaneidad algebraica (Tab B.2)
 
@@ -270,7 +271,7 @@ Para preservar las leyes de conservación bajo transformaciones de Lorentz y res
 | **Muón ($\mu^-$)** | $m \approx 207\,m_e$ | $105.66\text{ MeV}$ | Panel D.3; `lorentz_validation.py` |
 | **Protón ($p^+$)** | $m \approx 1836\,m_e$ | $938.27\text{ MeV}$ | Panel D.3; `lorentz_validation.py` |
 | **1 gramo de materia** | $m = 10^{-3}\text{ kg}$ | $\approx 8.988 \times 10^{13}\text{ J} \approx 2.50 \times 10^7\text{ kWh}$ ($\approx 15\,000$ barriles de petróleo) | `RE.pdf` diap. 71; Panel D.3 |
-| **Fisión de $^{235}\text{U}$** | Defecto de masa $\Delta m$ ($\bar{\nu} \approx 2.44$ neutrones) | $\Delta E = \Delta m\,c^2 \approx 200\text{ MeV}$ por fisión | `RE.pdf` diap. 72; Panel D.3 |
+| **Defecto $\Delta m$ Fisión $^{235}\text{U}$** | Defecto de masa $\Delta m \approx 0.217\text{ u}$ ($\bar{\nu} \approx 2.44$ neutrones) | $\Delta E = \Delta m\,c^2 \approx 202.5\text{ MeV}$ por fisión | `RE.pdf` diap. 72; Panel D.3 |
 | **Verificaciones modernas** | Captura neutrónica + rayo $\gamma$ (Rainville, 2005); masas hadrónicas QCD (Dürr et al., 2008) | Error máximo $< 0.00004\%$ en $\Delta m\,c^2 = E_\gamma$ | `RE.pdf` diap. 75 |
 
 ### 5.5 Impacto de la Relatividad Especial en la física general (`RE.pdf`, diaps. 69–77; Tab D.3)
@@ -292,8 +293,9 @@ El motor `js/physics/lorentz.js` y el script `python/validation/lorentz_validati
 - Invarianza de la velocidad de la luz bajo composición de velocidades ($u = c \implies u' = c$).
 - Valores experimentales de Ives–Stilwell ($\beta = 0.005$), muón cósmico ($\beta = 0.998$), muón CERN ($\beta = 0.9994$) e invariante dinámico $E^2 - (pc)^2 = E_0^2$.
 
-### Checklist rápido antes de grabar y entregar (`EV01.pdf`)
-- [ ] **Tiempo total $\le 10$ minutos** (objetivo recomendado del guion: ~7 min, sin apurar el cierre).
-- [ ] **Estructura clara:** Introducción (qué es la TER + crisis clásica) → Desarrollo (2 postulados → simultaneidad y velocidades → Lorentz/Minkowski/$\Delta s^2$ → dilatación, contracción y 4 pruebas experimentales) → Conclusión (dinámica $E = mc^2$ e impacto en la física).
-- [ ] **Explicación propia:** Usar el laboratorio interactivo como apoyo visual en vivo sin leer textualmente las láminas ni el guion.
-- [ ] **Entrega correcta:** Subir el video a **OneDrive** y compartir el enlace en **Canvas** verificando que tenga **permiso de lectura**.
+### Checklist rápido antes de grabar y entregar (`EV01.pdf` — 16 pts)
+- [ ] **Criterio 1 — Dominio y Rigor (4 pts):** Enunciar correctamente ambos postulados, explicar simultaneidad ($t_P < t_Q$), composición ($u < c$), invarianza de $\Delta s^2$ y causalidad, dilatación/contracción + 4 pruebas experimentales, y $E = \gamma mc^2$ / $E^2 - (pc)^2 = (mc^2)^2$ (cuidando unidades: $pc$ en MeV/J, distancias del vagón en s-luz).
+- [ ] **Criterio 2 — Contexto Histórico y Epistemológico (4 pts):** Enmarcar el origen como **crisis del paradigma clásico** (Galileo/Newton vs. Maxwell, éter, Michelson–Morley 1887) y cerrar valorando el **impacto** (física nuclear, Relatividad General 1915–1916, Dirac 1928 y antimateria).
+- [ ] **Criterio 3 — Síntesis y Estructura (4 pts):** Tiempo total **$\le 10$ minutos** (~7 min recomendados), con introducción, desarrollo conectado (`A → B → C → D`) y conclusión sin apuro.
+- [ ] **Criterio 4 — Recursos Didácticos y Explicación Propia (4 pts):** Explicar en **palabras propias** sin leer mecánicamente, interactuando en vivo con los 4 paneles.
+- [ ] **Entrega formal:** Subir el video a **OneDrive** y compartir el enlace en **Canvas** verificando **permiso de lectura**.

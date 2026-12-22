@@ -101,7 +101,7 @@
           <button class="preset-btn active-preset" data-ax="0"  data-act="3" >En reposo (x=0)</button>
           <button class="preset-btn" data-ax="3"  data-act="4" >Cuadrante I (3, 4)</button>
           <button class="preset-btn" data-ax="2"  data-act="2" >Cono de luz (2, 2)</button>
-          <button class="preset-btn" data-ax="-3" data-act="1" >Pasado izq. (−3, 1)</button>
+          <button class="preset-btn" data-ax="-3" data-act="1" >Cuadrante II (−3, 1)</button>
           <button class="preset-btn" data-ax="0"  data-act="0" >Origen (0, 0)</button>
         </div>
       </div>
@@ -115,19 +115,19 @@
         <div class="mk-event-inputs">
           <div class="mk-event-row">
             <span class="mk-key">x<sub>A</sub></span>
-            <input type="number" id="c1-ax" class="coord-input mk-input" value="-2" step="0.5" />
+            <input type="number" id="c1-ax" class="coord-input mk-input" value="0" step="0.5" />
             <span class="tc-unit">u.n.</span>
           </div>
           <div class="mk-event-row">
             <span class="mk-key">ct<sub>A</sub></span>
-            <input type="number" id="c1-act" class="coord-input mk-input" value="1" step="0.5" />
+            <input type="number" id="c1-act" class="coord-input mk-input" value="3" step="0.5" />
             <span class="tc-unit">u.n.</span>
           </div>
         </div>
         <div class="mk-readout-grid">
           <div class="mk-readout-cell">
             <div class="mk-readout-label" style="color:var(--color-accent);">En K (reposo)</div>
-            <div class="mk-readout-val">(<span id="c1-ax-k">−2.000</span>, <span id="c1-act-k">1.000</span>)</div>
+            <div class="mk-readout-val">(<span id="c1-ax-k">0.000</span>, <span id="c1-act-k">3.000</span>)</div>
           </div>
           <div class="mk-readout-cell">
             <div class="mk-readout-label" style="color:var(--color-accent-2);">En K' (movimiento)</div>
@@ -289,7 +289,7 @@
             <td>Δs² &gt; 0</td>
             <td><span style="color:var(--color-accent);font-weight:700;">● Temporal</span></td>
             <td>Interior del cono de luz</td>
-            <td>Causal (<code>v &lt; c</code>). Orden temporal absoluto. Tiempo propio: <code>Δτ = √(Δs²)</code>.</td>
+            <td>Causal (<code>v &lt; c</code>). Orden temporal absoluto. Tiempo propio: <code>Δτ = √(Δs²)/c</code> (<code>c=1</code>: <code>√(Δs²)</code>).</td>
           </tr>
           <tr>
             <td>Δs² = 0</td>
