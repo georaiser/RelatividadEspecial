@@ -84,8 +84,3 @@ El script `python/validation/lorentz_validation.py` utiliza únicamente la bibli
 ```bash
 python3 python/validation/lorentz_validation.py
 ```
-
-## Material para Evaluación 1 (`EV01.pdf`)
-
-- **[Compendio_Fisico_Matematico_RE.md](Compendio_Fisico_Matematico_RE.md):** recopila toda la física y matemática de los 4 paneles con un mapa explícito de los 4 criterios de la rúbrica (16 pts).
-- **[Guion_Video_EV01.md](Guion_Video_EV01.md):** guion paso a paso (~7 min, límite 10 min) con acciones en pantalla, bloques `🎯 Foco Rúbrica EV01` y checklist de entrega (OneDrive + enlace con permiso de lectura en Canvas).
